@@ -66,6 +66,13 @@ summary, err := client.GetSystemSummary("12345")
 | [API Coverage](docs/api-coverage.md) | Endpoint-to-method mapping for cloud, Envoy, and auth APIs |
 | [ha-exporter](docs/ha-exporter.md) | Prometheus + Home Assistant MQTT exporter |
 
+## Cryptography
+
+- HTTPS clients use Go's default TLS settings, which offer the hybrid post-quantum key exchange `X25519MLKEM768`. Don't set `CurvePreferences` or `MaxVersion`, and don't set `GODEBUG=tlsmlkem=0`. `lib/pqc_test.go` fails if a client stops offering ML-KEM.
+- The Enphase servers don't accept ML-KEM yet (as of December 2026). `api.enphaseenergy.com` negotiates TLS 1.3 with X25519. `enlighten` and `entrez` are on TLS 1.2 with P-256. Connections switch to ML-KEM automatically when Enphase enables it.
+- The local Envoy uses a self-signed certificate, which is why Envoy clients skip verification.
+- The library does no signing or encryption of its own. It only decodes Envoy JWT claims to read the expiry.
+
 ## Development
 
 ```bash
