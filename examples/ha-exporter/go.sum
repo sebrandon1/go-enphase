@@ -2,8 +2,8 @@ github.com/eclipse/paho.mqtt.golang v1.5.2 h1:4pcXsR3nR9gJuHCpBC8UF6rTehpIoHrYRm
 github.com/eclipse/paho.mqtt.golang v1.5.2/go.mod h1:rDbBdvBJ0K2cDnnazZcu0/cu7y3bFiICNVUOUWHnOOg=
 github.com/gorilla/websocket v1.5.4-0.20240701034025-d67f41855da4 h1:PYKzliEgITjLJoJqbV90S0YRaG8LNAsICH6fp6MApC0=
 github.com/gorilla/websocket v1.5.4-0.20240701034025-d67f41855da4/go.mod h1:r4w70xmWCQKmi1ONH4KIaBptdivuRPyosB9RmPlGEwA=
-github.com/sebrandon1/go-toolbox v0.1.2 h1:dBDATy6gCNzszWUpV5C4yWf5n+aMwRbhVY+4cbHpWbw=
-github.com/sebrandon1/go-toolbox v0.1.2/go.mod h1:mv+ke07P4yQ/kyTZG/JFgyF71xrW0O8juypeI4zHKO4=
+github.com/sebrandon1/go-toolbox v0.1.4 h1:SlDnzTQIz0/pLeKbBedErPsnGNz7rY6dApagvzn6gC0=
+github.com/sebrandon1/go-toolbox v0.1.4/go.mod h1:nahQYtiikVMzSN8AY0FuuWOWriTPcFC7Kv5h2wGyebI=
 golang.org/x/net v0.55.0 h1:bcvxaJn3e1U6InsFWt1JUq1aSjnRxLzT2rtD2KfkDF8=
 golang.org/x/net v0.55.0/go.mod h1:L5U2KuzuOe1lY7Z+aWVIKK6qEeJXnXV9yzGA+WCHJww=
 golang.org/x/sync v0.19.0 h1:vV+1eWNmZ5geRlYjzm2adRgW2/mcpevXNg50YZtPCE4=
