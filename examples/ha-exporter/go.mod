@@ -7,7 +7,7 @@ toolchain go1.27.4
 require (
 	github.com/eclipse/paho.mqtt.golang v1.5.2
 	github.com/sebrandon1/go-enphase v0.0.0
-	github.com/sebrandon1/go-toolbox v0.1.2
+	github.com/sebrandon1/go-toolbox v0.1.4
 )
 
 replace github.com/sebrandon1/go-enphase => ../../
