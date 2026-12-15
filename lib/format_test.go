@@ -71,7 +71,7 @@ func TestFormatSystemSummary(t *testing.T) {
 
 func TestFormatDevices(t *testing.T) {
 	devices := []Device{
-		{ID: 100, SerialNumber: "ABC123", Model: "IQ7+", Status: "normal", LastReportAt: 1700000000},
+		{ID: 100, Type: DeviceTypeACBattery, SerialNumber: "ABC123", Model: "IQ7+", Status: "normal", LastReportAt: 1700000000},
 		{ID: 101, SerialNumber: "DEF456", Model: "IQ8", Status: "normal", LastReportAt: 0},
 	}
 
@@ -85,6 +85,9 @@ func TestFormatDevices(t *testing.T) {
 	}
 	if !strings.Contains(out, "IQ7+") {
 		t.Error("Expected model")
+	}
+	if !strings.Contains(out, "TYPE") || !strings.Contains(out, DeviceTypeACBattery) {
+		t.Error("Expected type column and value")
 	}
 	if !strings.Contains(out, "ID") {
 		t.Error("Expected table header")

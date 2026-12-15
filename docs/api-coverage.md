@@ -7,7 +7,7 @@
 | `GET /api/v4/systems` | `ListSystems[Ctx]()` |
 | `GET /api/v4/systems/{id}` | `GetSystem[Ctx]()` |
 | `GET /api/v4/systems/{id}/summary` | `GetSystemSummary[Ctx]()` |
-| `GET /api/v4/systems/{id}/devices` | `ListDevices[Ctx]()` |
+| `GET /api/v4/systems/{id}/devices` | `ListDevices[Ctx]()` (all device types, each tagged with `Type`) |
 | `GET /api/v4/systems/{id}/production_meter_readings` | `GetProductionMeterReadings[Ctx]()` |
 | `GET /api/v4/systems/{id}/energy_lifetime` | `GetEnergyLifetime[Ctx]()` |
 | `GET /api/v4/systems/{id}/consumption_lifetime` | `GetConsumptionLifetime[Ctx]()` |
