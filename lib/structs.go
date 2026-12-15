@@ -206,7 +206,13 @@ type MeterData struct {
 // StreamMeterEvent represents a single real-time meter event from the SSE stream at
 // /stream/meter.
 type StreamMeterEvent struct {
-	EID       int     `json:"eid"`
-	Timestamp int64   `json:"timestamp"`
-	ActPower  float64 `json:"activePower"`
+	EID        int     `json:"eid"`
+	Timestamp  int64   `json:"timestamp"`
+	ActPower   float64 `json:"activePower"`
+	ApprntPwr  float64 `json:"apparentPower"`
+	ReactPwr   float64 `json:"reactivePower"`
+	RmsCurrent float64 `json:"rmsCurrent"`
+	RmsVoltage float64 `json:"rmsVoltage"`
+	PwrFactor  float64 `json:"pwrFactor"`
+	Frequency  float64 `json:"frequency"`
 }

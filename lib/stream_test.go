@@ -59,7 +59,7 @@ func TestStreamMeterMissingEnvoyIP(t *testing.T) {
 
 func TestStreamMeterSuccess(t *testing.T) {
 	events := []string{
-		`{"eid":1,"timestamp":1000,"activePower":100.0}`,
+		`{"eid":1,"timestamp":1000,"activePower":100.0,"apparentPower":110.5,"reactivePower":20.5,"rmsCurrent":0.46,"rmsVoltage":241.2,"pwrFactor":0.98,"frequency":60.01}`,
 		`{"eid":1,"timestamp":1001,"activePower":200.0}`,
 		`{"eid":1,"timestamp":1002,"activePower":300.0}`,
 	}
@@ -85,6 +85,11 @@ func TestStreamMeterSuccess(t *testing.T) {
 	}
 	if received[2].ActPower != 300.0 {
 		t.Errorf("Expected third event ActPower 300.0, got %f", received[2].ActPower)
+	}
+	first := received[0]
+	if first.ApprntPwr != 110.5 || first.ReactPwr != 20.5 || first.RmsCurrent != 0.46 ||
+		first.RmsVoltage != 241.2 || first.PwrFactor != 0.98 || first.Frequency != 60.01 {
+		t.Errorf("Extended SSE fields not populated: %+v", first)
 	}
 }
 

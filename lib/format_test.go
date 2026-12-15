@@ -454,3 +454,15 @@ func TestFormatEnvoySensorsEmptySlice(t *testing.T) {
 		t.Error("Expected empty message for empty slice")
 	}
 }
+
+func TestFormatStreamMeterEvent(t *testing.T) {
+	out := FormatStreamMeterEvent(&StreamMeterEvent{
+		EID: 7, Timestamp: 1700000000, ActPower: 100.5, ApprntPwr: 110.0, ReactPwr: 20.0,
+		RmsCurrent: 0.5, RmsVoltage: 240.0, PwrFactor: 0.98, Frequency: 60.0,
+	})
+	for _, want := range []string{"eid=7", "100.5 W", "110.0 VA", "20.0 var", "240.0 V", "0.500 A", "pf= 0.98", "60.00 Hz"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("expected %q in output, got %q", want, out)
+		}
+	}
+}

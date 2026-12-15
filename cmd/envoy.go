@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"os"
 	"os/signal"
-	"time"
 
 	"github.com/sebrandon1/go-enphase/lib"
 	"github.com/spf13/cobra"
@@ -142,8 +141,7 @@ var envoyStreamCmd = &cobra.Command{
 				printJSON(event)
 				return
 			}
-			ts := time.Unix(event.Timestamp, 0).Format("2006-01-02 15:04:05")
-			fmt.Printf("%s  eid=%-12d  watts=%8.1f W\n", ts, event.EID, event.ActPower)
+			fmt.Println(lib.FormatStreamMeterEvent(event))
 		})
 		if streamErr != nil {
 			return streamErr
