@@ -63,6 +63,28 @@ type Collector struct {
 	envoy  *lib.Client
 	mu     sync.RWMutex
 	snap   Snapshot
+
+	// cloudInterval is the minimum time between cloud API polls; zero means poll every cycle.
+	cloudInterval time.Duration
+	lastCloudPoll time.Time // time of the last cloud attempt (success or not); guarded by mu
+}
+
+// shouldPollCloud reports whether the cloud summary should be fetched this cycle.
+func (c *Collector) shouldPollCloud(now time.Time) bool {
+	return c.client != nil && c.cfg.SystemID != "" && c.cloudDue(now)
+}
+
+// cloudDue reports whether a cloud poll should run at now, and records the attempt when it
+// should. The attempt is recorded rather than the success so an outage is not hammered with
+// retries on every local poll.
+func (c *Collector) cloudDue(now time.Time) bool {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if !c.lastCloudPoll.IsZero() && now.Sub(c.lastCloudPoll) < c.cloudInterval {
+		return false
+	}
+	c.lastCloudPoll = now
+	return true
 }
 
 // NewCollector creates a Collector from the given config.
@@ -88,6 +110,11 @@ func NewCollector(cfg *Config, configPath string) (*Collector, error) {
 		}
 	}
 
+	cloudInterval, err := parseCloudPollInterval(cfg.CloudPollInterval)
+	if err != nil {
+		return nil, err
+	}
+
 	var envoy *lib.Client
 	if cfg.EnvoyIP != "" {
 		envoy, err = lib.NewEnvoyClient(cfg.EnvoyIP, cfg.EnvoyToken)
@@ -105,7 +132,7 @@ func NewCollector(cfg *Config, configPath string) (*Collector, error) {
 		Warn("Envoy client not configured: set envoy_ip to enable local Envoy polling")
 	}
 
-	return &Collector{cfg: cfg, client: cloud, envoy: envoy}, nil
+	return &Collector{cfg: cfg, client: cloud, envoy: envoy, cloudInterval: cloudInterval}, nil
 }
 
 // Snapshot returns the most recently collected metrics.
@@ -136,7 +163,7 @@ func (c *Collector) collect(ctx context.Context) {
 	var mu sync.Mutex
 	var res collectResult
 
-	if c.client != nil && c.cfg.SystemID != "" {
+	if c.shouldPollCloud(time.Now()) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()

@@ -44,6 +44,7 @@ Create a `config.json`:
   "envoy_token": "your-envoy-jwt",
   "envoy_serial": "SERIAL123",
   "poll_interval": "30s",
+  "cloud_poll_interval": "15m",
   "metrics_addr": ":9090",
   "mqtt_broker": "tcp://192.168.1.10:1883",
   "mqtt_username": "mqtt_user",
@@ -53,6 +54,8 @@ Create a `config.json`:
 ```
 
 All MQTT fields are optional — omit them to disable MQTT publishing.
+
+`poll_interval` (default `30s`) drives local Envoy polling. `cloud_poll_interval` (default `15m`) sets how often the Enphase cloud API is called, since cloud calls count against your API plan; cloud-derived metrics (energy today / lifetime) keep their last values between cloud polls. The attempt time is recorded rather than the success, so an outage is not retried on every local poll. Check your Enphase plan's request limit and pick a suitable value: even 15 minutes is about 2,880 calls over 30 days. With no Envoy configured, all data refreshes at the cloud interval.
 
 ## Running
 

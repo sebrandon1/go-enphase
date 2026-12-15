@@ -156,3 +156,50 @@ func TestNewCollectorWarnsWhenSystemIDMissing(t *testing.T) {
 		t.Errorf("expected system_id warning, got: %s", out)
 	}
 }
+
+func TestCloudDue(t *testing.T) {
+	c := &Collector{cloudInterval: 15 * time.Minute}
+	start := time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC)
+
+	if !c.cloudDue(start) {
+		t.Error("expected cloudDue on first call")
+	}
+	if c.cloudDue(start.Add(14*time.Minute + 59*time.Second)) {
+		t.Error("expected cloudDue false before the interval passes")
+	}
+	if !c.cloudDue(start.Add(15 * time.Minute)) {
+		t.Error("expected cloudDue true once the interval has passed")
+	}
+	// The attempt time moved forward, so the next window starts from the second poll.
+	if c.cloudDue(start.Add(20 * time.Minute)) {
+		t.Error("expected cloudDue false within the interval after the second poll")
+	}
+}
+
+func TestCloudDueZeroIntervalAlwaysPolls(t *testing.T) {
+	c := &Collector{}
+	now := time.Now()
+	for i := 0; i < 3; i++ {
+		if !c.cloudDue(now) {
+			t.Fatalf("expected cloudDue on call %d with no interval configured", i)
+		}
+	}
+}
+
+func TestNewCollectorRejectsInvalidCloudPollInterval(t *testing.T) {
+	for _, in := range []string{"soon", "0s", "-1m"} {
+		if _, err := NewCollector(&Config{CloudPollInterval: in}, ""); err == nil {
+			t.Errorf("expected error for cloud_poll_interval %q", in)
+		}
+	}
+}
+
+func TestNewCollectorParsesCloudPollInterval(t *testing.T) {
+	col, err := NewCollector(&Config{CloudPollInterval: "15m"}, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if col.cloudInterval != 15*time.Minute {
+		t.Errorf("cloudInterval = %v, want 15m", col.cloudInterval)
+	}
+}

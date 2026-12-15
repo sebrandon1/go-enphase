@@ -28,8 +28,8 @@ func main() {
 
 	if *dryRun {
 		Info("dry-run mode: no API calls or MQTT publishes will be made")
-		Info("config: metrics_addr=%s poll_interval=%s mqtt_broker=%s",
-			cfg.MetricsAddr, cfg.PollInterval, cfg.MQTTBroker)
+		Info("config: metrics_addr=%s poll_interval=%s cloud_poll_interval=%s mqtt_broker=%s",
+			cfg.MetricsAddr, cfg.PollInterval, cfg.CloudPollInterval, cfg.MQTTBroker)
 		return
 	}
 
