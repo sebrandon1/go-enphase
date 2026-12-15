@@ -82,7 +82,7 @@ func main() {
 
 	// Metrics HTTP server.
 	mux := http.NewServeMux()
-	mux.HandleFunc("/metrics", ServeMetrics(col))
+	mux.Handle("/metrics", ServeMetrics(col))
 	mux.HandleFunc("/healthz", healthzHandler(col, pollInterval))
 
 	srv := &http.Server{

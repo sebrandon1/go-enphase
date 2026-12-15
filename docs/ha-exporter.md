@@ -44,6 +44,8 @@ go build .
 | `enphase_net_power_watts` | gauge | Net power: production - consumption (W) |
 | `enphase_inverter_watts{serial="..."}` | gauge | Per-inverter production (W) |
 
+The endpoint is served with the official `prometheus/client_golang` library, so it also exposes standard Go runtime (`go_*`) and process (`process_*`) metrics and negotiates the scrape content type.
+
 ## Home Assistant integration
 
 The exporter publishes MQTT auto-discovery messages compatible with the [MQTT integration](https://www.home-assistant.io/integrations/mqtt/). Ensure your HA instance has MQTT configured and the broker address matches your config.
