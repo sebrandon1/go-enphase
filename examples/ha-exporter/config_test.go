@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 )
 
 func writeConfigFile(t *testing.T, dir string, cfg map[string]any) string {
@@ -62,6 +63,9 @@ func TestLoadConfigDefaults(t *testing.T) {
 	if cfg.PollInterval != "30s" {
 		t.Errorf("Expected default PollInterval '30s', got %q", cfg.PollInterval)
 	}
+	if cfg.CloudPollInterval != "15m" {
+		t.Errorf("Expected default CloudPollInterval '15m', got %q", cfg.CloudPollInterval)
+	}
 	if cfg.MQTTTopicPrefix != "homeassistant" {
 		t.Errorf("Expected default MQTTTopicPrefix 'homeassistant', got %q", cfg.MQTTTopicPrefix)
 	}
@@ -96,11 +100,12 @@ func TestLoadConfigWithRefreshCredentials(t *testing.T) {
 func TestLoadConfigOverridesDefaults(t *testing.T) {
 	dir := t.TempDir()
 	path := writeConfigFile(t, dir, map[string]any{
-		"api_key":           "k",
-		"access_token":      "t",
-		"metrics_addr":      ":8080",
-		"poll_interval":     "60s",
-		"mqtt_topic_prefix": "myprefix",
+		"api_key":             "k",
+		"access_token":        "t",
+		"metrics_addr":        ":8080",
+		"poll_interval":       "60s",
+		"cloud_poll_interval": "1h",
+		"mqtt_topic_prefix":   "myprefix",
 	})
 
 	cfg, err := LoadConfig(path)
@@ -113,6 +118,9 @@ func TestLoadConfigOverridesDefaults(t *testing.T) {
 	}
 	if cfg.PollInterval != "60s" {
 		t.Errorf("Expected PollInterval '60s', got %q", cfg.PollInterval)
+	}
+	if cfg.CloudPollInterval != "1h" {
+		t.Errorf("Expected CloudPollInterval '1h', got %q", cfg.CloudPollInterval)
 	}
 	if cfg.MQTTTopicPrefix != "myprefix" {
 		t.Errorf("Expected MQTTTopicPrefix 'myprefix', got %q", cfg.MQTTTopicPrefix)
@@ -279,5 +287,30 @@ func TestSaveTokensBadPath(t *testing.T) {
 	}
 	if cfg.RefreshToken != "oldr" {
 		t.Errorf("RefreshToken mutated on error: got %q, want %q", cfg.RefreshToken, "oldr")
+	}
+}
+
+func TestParseCloudPollInterval(t *testing.T) {
+	tests := []struct {
+		in      string
+		want    time.Duration
+		wantErr bool
+	}{
+		{"15m", 15 * time.Minute, false},
+		{"90s", 90 * time.Second, false},
+		{"", 0, false},
+		{"soon", 0, true},
+		{"0s", 0, true},
+		{"-5m", 0, true},
+	}
+	for _, tt := range tests {
+		got, err := parseCloudPollInterval(tt.in)
+		if (err != nil) != tt.wantErr {
+			t.Errorf("parseCloudPollInterval(%q) error = %v, wantErr %v", tt.in, err, tt.wantErr)
+			continue
+		}
+		if got != tt.want {
+			t.Errorf("parseCloudPollInterval(%q) = %v, want %v", tt.in, got, tt.want)
+		}
 	}
 }

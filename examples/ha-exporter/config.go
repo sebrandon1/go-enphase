@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math/rand"
 	"os"
+	"time"
 
 	"github.com/sebrandon1/go-toolbox/confkit"
 )
@@ -25,7 +26,8 @@ type Config struct {
 	EnvoySerial string `json:"envoy_serial"`
 
 	// Collection settings
-	PollInterval string `json:"poll_interval"` // e.g. "30s"
+	PollInterval      string `json:"poll_interval"`       // e.g. "30s"; drives local Envoy polling
+	CloudPollInterval string `json:"cloud_poll_interval"` // e.g. "15m"; cloud calls count against the API plan
 
 	// Prometheus metrics server
 	MetricsAddr string `json:"metrics_addr"` // e.g. ":9090"
@@ -36,6 +38,22 @@ type Config struct {
 	MQTTPassword    string `json:"mqtt_password"`
 	MQTTTopicPrefix string `json:"mqtt_topic_prefix"` // e.g. "homeassistant"
 	MQTTClientID    string `json:"mqtt_client_id"`    // unique per broker; defaults to "go-enphase-<serial>"
+}
+
+// parseCloudPollInterval parses cloud_poll_interval, which must be a positive duration.
+// An empty value means no throttling (LoadConfig supplies the 15m default).
+func parseCloudPollInterval(s string) (time.Duration, error) {
+	if s == "" {
+		return 0, nil
+	}
+	d, err := time.ParseDuration(s)
+	if err != nil {
+		return 0, fmt.Errorf("invalid cloud_poll_interval %q: %w", s, err)
+	}
+	if d <= 0 {
+		return 0, fmt.Errorf("invalid cloud_poll_interval %q: must be a positive duration such as \"15m\"", s)
+	}
+	return d, nil
 }
 
 // SaveTokens atomically rewrites the config file at path with updated tokens.
@@ -78,6 +96,9 @@ func LoadConfig(path string) (*Config, error) {
 	}
 	if cfg.PollInterval == "" {
 		cfg.PollInterval = "30s"
+	}
+	if cfg.CloudPollInterval == "" {
+		cfg.CloudPollInterval = "15m"
 	}
 	if cfg.MQTTTopicPrefix == "" {
 		cfg.MQTTTopicPrefix = "homeassistant"
