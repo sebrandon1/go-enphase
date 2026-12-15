@@ -34,15 +34,19 @@ jobs:
           BINARY_NAME=go-enphase
           OUTPUT="dist/${BINARY_NAME}"
           go build -trimpath -ldflags "-s -w -X github.com/sebrandon1/go-enphase/cmd.Version=${GITHUB_REF_NAME}" -o "$OUTPUT" .
+          # ha-exporter is a separate Go module, so build it from its own directory.
+          (cd examples/ha-exporter && go build -trimpath -ldflags "-s -w" -o ../../dist/ha-exporter .)
 
       - name: Package
         run: |
           set -euo pipefail
-          BINARY_NAME=go-enphase
           TAG="${GITHUB_REF_NAME}"
-          PKG_NAME="${BINARY_NAME}_${TAG}_${{ matrix.goos }}_${{ matrix.goarch }}"
           mkdir -p dist/pkg
-          (cd dist && tar -czf "pkg/${PKG_NAME}.tar.gz" "${BINARY_NAME}")
+          for BINARY_NAME in go-enphase ha-exporter; do
+            PKG_NAME="${BINARY_NAME}_${TAG}_${{ matrix.goos }}_${{ matrix.goarch }}"
+            (cd dist && tar -czf "pkg/${PKG_NAME}.tar.gz" "${BINARY_NAME}")
+            (cd dist/pkg && sha256sum "${PKG_NAME}.tar.gz" > "${PKG_NAME}.tar.gz.sha256")
+          done
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v7
@@ -72,3 +76,4 @@ jobs:
         with:
           files: |
             dist/*.tar.gz
+            dist/*.sha256
