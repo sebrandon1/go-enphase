@@ -12,6 +12,18 @@ Standalone binary that exports Enphase solar metrics to Prometheus and Home Assi
 - Graceful shutdown on SIGINT / SIGTERM
 - ANSI color-coded logs to stderr; respects `NO_COLOR`
 
+## Download
+
+Each GitHub release attaches pre-built archives named `ha-exporter_<tag>_<os>_<arch>.tar.gz` for linux and darwin (amd64, arm64), each with a matching `.sha256` file:
+
+```bash
+sha256sum -c ha-exporter_<tag>_linux_amd64.tar.gz.sha256
+tar -xzf ha-exporter_<tag>_linux_amd64.tar.gz
+./ha-exporter --help
+```
+
+On macOS use `shasum -a 256 -c` instead of `sha256sum -c`.
+
 ## Build
 
 ```bash
