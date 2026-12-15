@@ -13,6 +13,8 @@ const haDiscoveryTemplate = `{
   "name": "Solar %s",
   "state_topic": "%s/sensor/solar_%s/state",
   "unit_of_measurement": "%s",
+  "device_class": "%s",
+  "state_class": "%s",
   "value_template": "{{ value_json.%s }}",
   "unique_id": "enphase_solar_%s_%s",
   "device": {
@@ -24,10 +26,10 @@ const haDiscoveryTemplate = `{
 
 // MQTTPublisher publishes solar metrics to an MQTT broker for Home Assistant discovery.
 type MQTTPublisher struct {
-	client          mqtt.Client
-	prefix          string
-	serial          string
-	disconnectWarn  atomic.Bool // true once a not-connected warning has been logged
+	client         mqtt.Client
+	prefix         string
+	serial         string
+	disconnectWarn atomic.Bool // true once a not-connected warning has been logged
 }
 
 // NewMQTTPublisher creates an MQTTPublisher and begins connecting to the broker.
@@ -55,25 +57,37 @@ func NewMQTTPublisher(broker, username, password, prefix, serial, clientID strin
 	return p, nil
 }
 
+// haSensor describes one Home Assistant discovery sensor.
+type haSensor struct {
+	name        string
+	unit        string
+	field       string
+	deviceClass string
+	stateClass  string
+}
+
+// haSensors lists the sensors announced via MQTT discovery. Energy sensors use
+// total_increasing so they can be selected in Home Assistant's Energy dashboard.
+var haSensors = []haSensor{
+	{"Current Power", "W", "current_power_w", "power", "measurement"},
+	{"Energy Today", "Wh", "energy_today_wh", "energy", "total_increasing"},
+	{"Energy Lifetime", "Wh", "energy_lifetime_wh", "energy", "total_increasing"},
+	{"Net Power", "W", "net_power_w", "power", "measurement"},
+}
+
+// discoveryPayload builds the discovery config JSON for one sensor.
+func discoveryPayload(prefix, serial string, s haSensor) string {
+	return fmt.Sprintf(haDiscoveryTemplate,
+		s.name, prefix, serial, s.unit, s.deviceClass, s.stateClass, s.field,
+		serial, s.field, serial,
+	)
+}
+
 // PublishDiscovery sends Home Assistant MQTT auto-discovery config messages.
 func (p *MQTTPublisher) PublishDiscovery() {
-	sensors := []struct {
-		name  string
-		unit  string
-		field string
-	}{
-		{"Current Power", "W", "current_power_w"},
-		{"Energy Today", "Wh", "energy_today_wh"},
-		{"Energy Lifetime", "Wh", "energy_lifetime_wh"},
-		{"Net Power", "W", "net_power_w"},
-	}
-
-	for _, s := range sensors {
+	for _, s := range haSensors {
 		topic := fmt.Sprintf("%s/sensor/solar_%s_%s/config", p.prefix, p.serial, s.field)
-		payload := fmt.Sprintf(haDiscoveryTemplate,
-			s.name, p.prefix, p.serial, s.unit, s.field,
-			p.serial, s.field, p.serial,
-		)
+		payload := discoveryPayload(p.prefix, p.serial, s)
 		if token := p.client.Publish(topic, 1, true, payload); token.Wait() && token.Error() != nil {
 			Warn("mqtt discovery publish failed for %s: %v", s.field, token.Error())
 		}

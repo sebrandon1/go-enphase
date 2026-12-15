@@ -48,6 +48,8 @@ go build .
 
 The exporter publishes MQTT auto-discovery messages compatible with the [MQTT integration](https://www.home-assistant.io/integrations/mqtt/). Ensure your HA instance has MQTT configured and the broker address matches your config.
 
+**Energy dashboard:** Discovery payloads carry `device_class` and `state_class`. Current Power and Net Power are `power` / `measurement`; Energy Today and Energy Lifetime are `energy` / `total_increasing`, so they can be selected in Home Assistant's Energy dashboard and get long-term statistics. Energy Today comes from the cloud summary, so it updates only as often as the cloud is polled. Discovery is republished on each MQTT (re)connection, so existing entities pick up the new classes after the exporter restarts; `unique_id` values are unchanged.
+
 **Broker resilience:** The MQTT connection is non-blocking at startup — the exporter serves `/metrics` immediately even if the broker is down. It retries the connection every 30 s. Discovery messages are published automatically on every successful (re)connection, so a broker restart or one that loses retained messages will trigger a fresh discovery publish without restarting the exporter.
 
 If MQTT is not connected during a state publish cycle, one warning is logged per outage and the publish is skipped until the connection recovers.
