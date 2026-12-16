@@ -331,3 +331,10 @@ func FormatBatteryStatus(b2 *BatteryStatus) string {
 
 	return b.String()
 }
+
+// FormatStreamMeterEvent formats a single real-time SSE meter event as one text line.
+func FormatStreamMeterEvent(e *StreamMeterEvent) string {
+	ts := time.Unix(e.Timestamp, 0).Format(tsLayout)
+	return fmt.Sprintf("%s  eid=%-12d  act=%8.1f W  app=%8.1f VA  react=%8.1f var  %6.1f V  %7.3f A  pf=%5.2f  %5.2f Hz",
+		ts, e.EID, e.ActPower, e.ApprntPwr, e.ReactPwr, e.RmsVoltage, e.RmsCurrent, e.PwrFactor, e.Frequency)
+}
