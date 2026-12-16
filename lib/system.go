@@ -55,7 +55,7 @@ func (c *Client) GetSystemSummaryCtx(ctx context.Context, systemID string) (*Sys
 	return &summary, nil
 }
 
-// ListDevices returns devices for a system.
+// ListDevices returns all devices for a system (microinverters, gateways, meters, relays, batteries).
 func (c *Client) ListDevices(systemID string) ([]Device, error) {
 	return c.ListDevicesCtx(context.Background(), systemID)
 }
@@ -70,5 +70,5 @@ func (c *Client) ListDevicesCtx(ctx context.Context, systemID string) ([]Device,
 	if err != nil {
 		return nil, err
 	}
-	return result.Micro, nil
+	return result.all(), nil
 }

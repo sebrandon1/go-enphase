@@ -40,11 +40,54 @@ type Device struct {
 	PartNumber   string `json:"part_number"`
 	Status       string `json:"status"`
 	LastReportAt int64  `json:"last_report_at"`
+	// Type is the device category (e.g. "micro_inverter", "ac_battery"), set by ListDevices.
+	Type string `json:"type,omitempty"`
 }
+
+// Device category names reported in Device.Type.
+const (
+	DeviceTypeMicroInverter = "micro_inverter"
+	DeviceTypeGateway       = "gateway"
+	DeviceTypeMeter         = "meter"
+	DeviceTypeQRelay        = "q_relay"
+	DeviceTypeACBattery     = "ac_battery"
+	DeviceTypeEncharge      = "encharge"
+	DeviceTypeEnpower       = "enpower"
+)
 
 // devicesResponse wraps the API response for listing devices.
 type devicesResponse struct {
-	Micro []Device `json:"micro_inverters"`
+	Micro       []Device `json:"micro_inverters"`
+	Gateways    []Device `json:"gateways"`
+	Meters      []Device `json:"meters"`
+	QRelays     []Device `json:"q_relays"`
+	ACBatteries []Device `json:"ac_batteries"`
+	Encharges   []Device `json:"encharges"`
+	Enpowers    []Device `json:"enpowers"`
+}
+
+// all flattens every device category into one slice, tagging each device with its Type.
+func (r *devicesResponse) all() []Device {
+	groups := []struct {
+		typ     string
+		devices []Device
+	}{
+		{DeviceTypeMicroInverter, r.Micro},
+		{DeviceTypeGateway, r.Gateways},
+		{DeviceTypeMeter, r.Meters},
+		{DeviceTypeQRelay, r.QRelays},
+		{DeviceTypeACBattery, r.ACBatteries},
+		{DeviceTypeEncharge, r.Encharges},
+		{DeviceTypeEnpower, r.Enpowers},
+	}
+	var out []Device
+	for _, g := range groups {
+		for _, d := range g.devices {
+			d.Type = g.typ
+			out = append(out, d)
+		}
+	}
+	return out
 }
 
 // MeterReading represents a production meter reading.

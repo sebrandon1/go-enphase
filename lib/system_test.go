@@ -163,6 +163,48 @@ func TestListDevicesSuccess(t *testing.T) {
 	if devices[0].SerialNumber != "SN001" {
 		t.Errorf("Expected serial 'SN001', got '%s'", devices[0].SerialNumber)
 	}
+	if devices[0].Type != DeviceTypeMicroInverter {
+		t.Errorf("Expected type %q, got %q", DeviceTypeMicroInverter, devices[0].Type)
+	}
+}
+
+func TestListDevicesAllTypes(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		w.Write([]byte(`{
+			"micro_inverters":[{"id":1,"serial_number":"MI1"}],
+			"gateways":[{"id":2,"serial_number":"GW1"}],
+			"meters":[{"id":3,"serial_number":"ME1"}],
+			"q_relays":[{"id":4,"serial_number":"QR1"}],
+			"ac_batteries":[{"id":5,"serial_number":"AB1"}],
+			"encharges":[{"id":6,"serial_number":"EN1"}],
+			"enpowers":[{"id":7,"serial_number":"EP1"}]
+		}`))
+	}))
+	defer server.Close()
+
+	originalURL := CloudBaseURL
+	CloudBaseURL = server.URL
+	defer func() { CloudBaseURL = originalURL }()
+
+	client, _ := NewClient("key", "token")
+	devices, err := client.ListDevices("123")
+	if err != nil {
+		t.Fatalf("ListDevices failed: %v", err)
+	}
+
+	want := []string{
+		DeviceTypeMicroInverter, DeviceTypeGateway, DeviceTypeMeter, DeviceTypeQRelay,
+		DeviceTypeACBattery, DeviceTypeEncharge, DeviceTypeEnpower,
+	}
+	if len(devices) != len(want) {
+		t.Fatalf("Expected %d devices, got %d", len(want), len(devices))
+	}
+	for i, typ := range want {
+		if devices[i].Type != typ {
+			t.Errorf("device %d: expected type %q, got %q", i, typ, devices[i].Type)
+		}
+	}
 }
 
 func TestListDevicesError(t *testing.T) {

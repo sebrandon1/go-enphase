@@ -68,13 +68,13 @@ func FormatDevices(devices []Device) string {
 		return b.String()
 	}
 
-	fmt.Fprintf(&b, "  %-10s %-14s %-12s %-10s %s\n", "ID", "SERIAL", "MODEL", "STATUS", "LAST REPORT")
+	fmt.Fprintf(&b, "  %-10s %-14s %-14s %-12s %-10s %s\n", "ID", "TYPE", "SERIAL", "MODEL", "STATUS", "LAST REPORT")
 	for _, d := range devices {
 		lastReport := ""
 		if d.LastReportAt > 0 {
 			lastReport = time.Unix(d.LastReportAt, 0).Format(tsLayout)
 		}
-		fmt.Fprintf(&b, "  %-10d %-14s %-12s %-10s %s\n", d.ID, d.SerialNumber, d.Model, d.Status, lastReport)
+		fmt.Fprintf(&b, "  %-10d %-14s %-14s %-12s %-10s %s\n", d.ID, d.Type, d.SerialNumber, d.Model, d.Status, lastReport)
 	}
 
 	return b.String()
