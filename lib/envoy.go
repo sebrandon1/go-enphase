@@ -140,3 +140,17 @@ func (c *Client) GetMeterReadingsCtx(ctx context.Context) ([]MeterData, error) {
 	}
 	return result, nil
 }
+
+// GetEnvoyRaw returns the raw response body for an Envoy path (for example
+// "/production.json"). It is used by record mode to capture fixtures.
+func (c *Client) GetEnvoyRaw(path string) ([]byte, error) {
+	return c.GetEnvoyRawCtx(context.Background(), path)
+}
+
+// GetEnvoyRawCtx is GetEnvoyRaw with a context.
+func (c *Client) GetEnvoyRawCtx(ctx context.Context, path string) ([]byte, error) {
+	if err := c.checkEnvoyIP(); err != nil {
+		return nil, err
+	}
+	return c.envoyGetBytesCtx(ctx, "https://"+c.EnvoyIP+path)
+}

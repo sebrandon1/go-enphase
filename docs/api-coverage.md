@@ -33,3 +33,11 @@
 | Auth code exchange | `ExchangeAuthCode[Ctx]()` |
 | Envoy JWT acquisition | `GetEnvoyToken[Ctx]()` |
 | Envoy JWT caching | `EnsureEnvoyToken(ctx, ...)` |
+
+## Test doubles
+
+`lib/mockenvoy` serves `/info`, `/production.json`, `/ivp/sensors/readings_object`,
+`/api/v1/production`, `/api/v1/production/inverters`, `/ivp/meters`, `/ivp/meters/readings`
+and the `/stream/meter` SSE feed. `lib/mockcloud` serves the eight cloud v4 endpoints the
+client calls (systems, system, summary, devices, energy/consumption/battery lifetime and
+production meter readings) for system `1234567`.
