@@ -74,3 +74,23 @@ attempted.
 // EnsureEnvoyToken fetches or reuses a cached JWT, refreshing 5 min before expiry.
 err := client.EnsureEnvoyToken(ctx, "user@example.com", "password", "SERIAL123")
 ```
+
+## Testing without hardware
+
+`lib/mockenvoy` and `lib/mockcloud` are fixture-driven fakes. They do not import `lib`, so
+`lib`'s own tests can use them.
+
+```go
+srv := mockenvoy.NewServer(mockenvoy.WithFirmware(mockenvoy.NonMetered))
+defer srv.Close()
+client := &lib.Client{EnvoyIP: srv.Host(), EnvoyToken: mockenvoy.ThrowawayJWT(), HTTPClient: srv.HTTPClient()}
+production, err := client.GetEnvoyProduction()
+
+cloud := mockcloud.NewServer()
+defer cloud.Close()
+lib.CloudBaseURL = cloud.URL // restore it afterwards; the mock knows system mockcloud.SystemID
+```
+
+`Client.GetEnvoyRaw(path)` returns an undecoded body (including XML from `/info`) and powers
+`envoy record`. `mockenvoy.NewScrubber()` scrubs JSON and XML with stable `SN000001`-style
+serial placeholders.

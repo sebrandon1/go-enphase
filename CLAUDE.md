@@ -59,6 +59,8 @@ lib/                 # Library (API client, types, business logic)
   retry.go           # HTTP retry transport with exponential backoff for GET requests
   stream.go          # SSE real-time meter streaming from local Envoy with auto-reconnect
   structs.go         # API response types and data structures
+  mockenvoy/         # Fixture-driven fake Envoy (TLS, SSE) and fixture scrubber
+  mockcloud/         # Fixture-driven fake cloud API v4
   *_test.go          # Unit tests for each module
 docs/                # Detailed documentation
   cli-reference.md   # All CLI commands with examples
@@ -94,6 +96,7 @@ enphase
     meters               # Get meter configuration
     meter-readings       # Get latest meter readings
     stream               # Stream live meter events (SSE, Ctrl+C to stop)
+    record               # Capture scrubbed fixtures from a real Envoy (--out DIR)
   report
     today                # Today's production snapshot
     summary              # Day-over-day comparison + current month stats
@@ -102,6 +105,7 @@ enphase
     month [YYYY-MM]      # Aggregate stats for a calendar month
     compare [M1] [M2]    # Side-by-side month comparison
     history              # Export full production/consumption history to JSON
+  mock                   # Serve a fake Envoy (--port, --firmware, --stream-interval)
   version                # Print version
 ```
 

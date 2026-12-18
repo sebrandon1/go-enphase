@@ -18,4 +18,6 @@ const (
 	cmdStream         = "stream"
 	cmdMeters         = "meters"
 	cmdMeterReadings  = "meter-readings"
+	cmdMock           = "mock"
+	cmdRecord         = "record"
 )

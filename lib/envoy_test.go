@@ -4,33 +4,26 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
+
+	"github.com/sebrandon1/go-enphase/lib/mockenvoy"
 )
 
 func TestGetEnvoyProductionSuccess(t *testing.T) {
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/production.json" {
-			t.Errorf("Expected path /production.json, got %s", r.URL.Path)
-		}
-		w.WriteHeader(http.StatusOK)
-		w.Write([]byte(`{"production":[{"type":"inverters","activeCount":20,"wNow":5000.0}],"consumption":[{"type":"eim","measurementType":"total-consumption","wNow":3000.0}]}`))
-	}))
-	defer server.Close()
+	srv := mockenvoy.NewServer()
+	defer srv.Close()
+	client := &Client{EnvoyIP: srv.Host(), EnvoyToken: mockenvoy.ThrowawayJWT(), HTTPClient: srv.HTTPClient()}
 
-	// Extract host:port from server URL (strip https://)
-	client, _ := NewEnvoyClient("localhost", "")
-	// Override to use http test server
-	var result EnvoyProduction
-	err := client.envoyGetCtx(context.Background(), server.URL+"/production.json", &result)
+	result, err := client.GetEnvoyProduction()
 	if err != nil {
 		t.Fatalf("GetEnvoyProduction failed: %v", err)
 	}
-
-	if len(result.Production) != 1 {
-		t.Fatalf("Expected 1 production entry, got %d", len(result.Production))
+	if len(result.Production) != 2 || len(result.Consumption) != 2 {
+		t.Fatalf("Expected 2 production and 2 consumption entries, got %d and %d", len(result.Production), len(result.Consumption))
 	}
-	if result.Production[0].WNow != 5000.0 {
-		t.Errorf("Expected WNow 5000.0, got %f", result.Production[0].WNow)
+	if result.Production[0].WNow != 720 {
+		t.Errorf("Expected WNow 720, got %f", result.Production[0].WNow)
 	}
 }
 
@@ -43,27 +36,37 @@ func TestGetEnvoyProductionNoIP(t *testing.T) {
 }
 
 func TestGetEnvoySensorsSuccess(t *testing.T) {
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/ivp/sensors/readings_object" {
-			t.Errorf("Expected path /ivp/sensors/readings_object, got %s", r.URL.Path)
-		}
-		w.WriteHeader(http.StatusOK)
-		w.Write([]byte(`{"sensors":[{"readings":[{"measurementType":"production","activePower":4500.0,"rmsVoltage":240.5}]}]}`))
-	}))
-	defer server.Close()
+	srv := mockenvoy.NewServer()
+	defer srv.Close()
+	client := &Client{EnvoyIP: srv.Host(), EnvoyToken: mockenvoy.ThrowawayJWT(), HTTPClient: srv.HTTPClient()}
 
-	client, _ := NewEnvoyClient("localhost", "")
-	var result sensorReadingsResponse
-	err := client.envoyGetCtx(context.Background(), server.URL+"/ivp/sensors/readings_object", &result)
+	result, err := client.GetEnvoySensors()
 	if err != nil {
 		t.Fatalf("GetEnvoySensors failed: %v", err)
 	}
-
-	if len(result.Sensors) != 1 {
-		t.Fatalf("Expected 1 sensor, got %d", len(result.Sensors))
+	if len(result) != 2 {
+		t.Fatalf("Expected 2 readings, got %d", len(result))
 	}
-	if result.Sensors[0].Readings[0].ActivePower != 4500.0 {
-		t.Errorf("Expected ActivePower 4500.0, got %f", result.Sensors[0].Readings[0].ActivePower)
+	if result[0].ActivePower != 735.5 {
+		t.Errorf("Expected ActivePower 735.5, got %f", result[0].ActivePower)
+	}
+}
+
+func TestGetEnvoyRaw(t *testing.T) {
+	srv := mockenvoy.NewServer()
+	defer srv.Close()
+	client := &Client{EnvoyIP: srv.Host(), HTTPClient: srv.HTTPClient()}
+
+	// /info needs no token and is XML, which the JSON helpers cannot decode.
+	body, err := client.GetEnvoyRaw("/info")
+	if err != nil || !strings.Contains(string(body), "<envoy_info>") {
+		t.Errorf("GetEnvoyRaw(/info) = %q, %v", body, err)
+	}
+	if _, err := client.GetEnvoyRaw("/production.json"); err == nil {
+		t.Error("expected 401 without a token")
+	}
+	if _, err := (&Client{HTTPClient: srv.HTTPClient()}).GetEnvoyRaw("/info"); err == nil {
+		t.Error("expected error for missing envoy IP")
 	}
 }
 

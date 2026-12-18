@@ -206,6 +206,9 @@ func (c *Client) setEnvoyHeaders(req *http.Request) {
 	req.Header.Set("Content-Type", "application/json")
 }
 
+// maxRawBodyBytes caps raw Envoy bodies read for record mode (8 MiB).
+const maxRawBodyBytes = 8 << 20
+
 // drainAndClose drains and closes a response body, enabling HTTP keep-alive reuse.
 func drainAndClose(body io.ReadCloser) {
 	_, _ = io.Copy(io.Discard, body)
@@ -265,6 +268,26 @@ func (c *Client) envoyGetCtx(ctx context.Context, url string, v any) error {
 		return friendlyHTTPError(resp.StatusCode, []byte(httpx.ReadErrorBody(resp.Body, httpx.DefaultMaxErrorBodyBytes)))
 	}
 	return httpx.DecodeJSON(resp.Body, v)
+}
+
+// envoyGetBytesCtx fetches url from the Envoy and returns the raw body without decoding.
+func (c *Client) envoyGetBytesCtx(ctx context.Context, url string) ([]byte, error) {
+	req, err := httpx.NewRequest(ctx, http.MethodGet, url)
+	if err != nil {
+		return nil, err
+	}
+	c.setEnvoyHeaders(req)
+
+	resp, err := c.doGet(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	defer drainAndClose(resp.Body)
+
+	if resp.StatusCode != http.StatusOK {
+		return nil, friendlyHTTPError(resp.StatusCode, []byte(httpx.ReadErrorBody(resp.Body, httpx.DefaultMaxErrorBodyBytes)))
+	}
+	return io.ReadAll(io.LimitReader(resp.Body, maxRawBodyBytes))
 }
 
 func (c *Client) cloudGetWithParamsCtx(ctx context.Context, url string, params map[string]string, v any) error {
