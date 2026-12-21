@@ -97,4 +97,21 @@ go-enphase envoy meter-readings --envoy-ip 192.168.1.100 --envoy-token $JWT
 # Stream live meter events (press Ctrl+C to stop)
 # Exits 1 with an error message if the token is expired or invalid.
 go-enphase envoy stream --envoy-ip 192.168.1.100 --envoy-token $JWT
+
+# Capture scrubbed fixtures from a real Envoy (serials, tokens, MAC and IP addresses
+# are replaced; review the files before committing them)
+go-enphase envoy record --envoy-ip 192.168.1.100 --envoy-token $JWT --out lib/mockenvoy/testdata/metered
 ```
+
+## Mock Envoy
+
+```bash
+# Serve a fake Envoy over TLS (no hardware needed); prints --envoy-ip and --envoy-token
+go-enphase mock
+go-enphase mock --port 8443 --firmware non-metered --stream-interval 250ms
+```
+
+Firmware sets: `metered` (production and net-consumption meters), `non-metered`
+(inverters only, empty meter lists) and `no-meters` (older firmware: `/ivp/meters*` return 404).
+Every endpoint except `/info` requires a well-formed `Authorization: Bearer <jwt>` (any
+signature is accepted) and returns 401 otherwise.

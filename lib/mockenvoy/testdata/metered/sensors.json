@@ -1,0 +1,1 @@
+{"sensors":[{"readings":[{"measurementType":"production","activePower":735.5,"rmsVoltage":241.2,"rmsCurrent":3.1,"pwrFactor":0.98,"frequency":60.0},{"measurementType":"net-consumption","activePower":574.7,"rmsVoltage":241.0,"rmsCurrent":2.4,"pwrFactor":0.99,"frequency":60.0}]}]}
