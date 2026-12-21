@@ -3,6 +3,7 @@ package lib
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -148,5 +149,33 @@ func TestSaveTokensAppendsNew(t *testing.T) {
 	}
 	if updated.RefreshToken != "new-refresh" {
 		t.Errorf("Expected RefreshToken 'new-refresh', got %q", updated.RefreshToken)
+	}
+}
+
+func TestSaveEnvoyCreatesAndPreservesConfig(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config")
+	cfg := &Config{Path: path}
+
+	// Creates the file when absent.
+	if err := cfg.SaveEnvoy("192.168.1.9", "SN000000"); err != nil {
+		t.Fatal(err)
+	}
+	loaded, err := LoadConfig(path)
+	if err != nil || loaded.EnvoyIP != "192.168.1.9" || loaded.EnvoySerial != "SN000000" {
+		t.Fatalf("loaded=%+v err=%v", loaded, err)
+	}
+
+	// Preserves unrelated lines and does not blank the serial when none is given.
+	if err := os.WriteFile(path, []byte("# keep\nENPHASE_API_KEY=k\nENPHASE_ENVOY_SERIAL=OLD\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := cfg.SaveEnvoy("10.0.0.2", ""); err != nil {
+		t.Fatal(err)
+	}
+	b, _ := os.ReadFile(path)
+	for _, want := range []string{"# keep", "ENPHASE_API_KEY=k", "ENPHASE_ENVOY_SERIAL=OLD", "ENPHASE_ENVOY_IP=10.0.0.2"} {
+		if !strings.Contains(string(b), want) {
+			t.Errorf("config missing %q:\n%s", want, b)
+		}
 	}
 }

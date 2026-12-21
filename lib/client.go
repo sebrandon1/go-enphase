@@ -4,8 +4,6 @@ import (
 	"bytes"
 	"context"
 	"crypto/tls"
-	"encoding/base64"
-	"encoding/json"
 	"fmt"
 	"io"
 	"log/slog"
@@ -486,29 +484,4 @@ func (c *Client) EnsureEnvoyToken(ctx context.Context, email, password, serial s
 	c.EnvoyToken = token
 	c.envoyTokenExpiry = expiry
 	return nil
-}
-
-// parseJWTExpiry extracts the exp claim from a JWT without external dependencies.
-func parseJWTExpiry(token string) (time.Time, error) {
-	parts := strings.Split(token, ".")
-	if len(parts) != 3 {
-		return time.Time{}, fmt.Errorf("invalid JWT format")
-	}
-
-	payload, err := base64.RawURLEncoding.DecodeString(parts[1])
-	if err != nil {
-		return time.Time{}, fmt.Errorf("failed to decode JWT payload: %w", err)
-	}
-
-	var claims struct {
-		Exp int64 `json:"exp"`
-	}
-	if err := json.Unmarshal(payload, &claims); err != nil {
-		return time.Time{}, fmt.Errorf("failed to parse JWT claims: %w", err)
-	}
-	if claims.Exp == 0 {
-		return time.Time{}, fmt.Errorf("JWT has no exp claim")
-	}
-
-	return time.Unix(claims.Exp, 0), nil
 }

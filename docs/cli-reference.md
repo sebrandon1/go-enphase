@@ -124,6 +124,31 @@ is passed. The limit defaults to 1000 (the free Watt plan) and is set with
 `ENPHASE_MONTHLY_QUOTA`; confirm your plan on the Enphase developer portal. An HTTP 409
 from Enphase is reported as a usage-limit error with the window and time to retry, and is
 never retried automatically.
+## Setup and diagnostics
+
+```bash
+# Find Envoys on the LAN (mDNS first, then a scan of your local /24 only)
+go-enphase envoy discover
+go-enphase envoy discover --save       # write ENPHASE_ENVOY_IP / ENPHASE_ENVOY_SERIAL to the config
+
+# Which endpoints work on this firmware, and is it metered?
+go-enphase envoy probe --envoy-ip 192.168.1.100 --envoy-token $JWT
+
+# One-shot health check: config permissions, cloud credentials, refresh-token age,
+# cloud API quota used this month (warns at 80%, fails at the limit), Envoy reachability, serial match, clock skew and Envoy JWT role/expiry.
+# Prints PASS/WARN/FAIL with a fix for each; exits 1 if anything FAILs. No secrets are printed.
+go-enphase doctor
+
+# Authorize in a browser and save the tokens (loopback callback, state-checked)
+go-enphase auth login --redirect-uri http://127.0.0.1:8123/callback
+```
+
+Notes:
+- `auth login` needs `--client-id` / `--client-secret` and a redirect URI registered on your
+  Enphase developer app. A non-loopback redirect URI switches to manual mode (paste the `code`).
+- The refresh-token age check estimates from the config file's modification time, which token
+  saves update; refresh tokens last about a month.
+- JWT claims (role, expiry) are decoded for display only; the signature is not verified.
 
 ## Mock Envoy
 

@@ -96,6 +96,18 @@ defer st.Close()
 res, _ := store.Sync(ctx, client, st, "1234567", store.SyncOptions{}) // only missing days
 prod, _ := st.EnergyLifetime(ctx, 1234567, "2026-01-01", "2026-01-31") // cloud-shaped, feeds BuildDailyRows
 ```
+## Discovery, probing and tokens
+
+```go
+envoys, _ := lib.Discover(ctx, 3*time.Second)   // mDNS, then the local /24
+info, _ := client.GetEnvoyInfoCtx(ctx)           // serial, firmware, metered (no token needed)
+report, _ := client.Probe(ctx)                   // per-endpoint ok/401/404/timeout
+claims, _ := lib.ParseJWTClaims(envoyToken)      // role + expiry; signature NOT verified
+checks := lib.RunDoctor(ctx, lib.DoctorInput{...})
+```
+
+`lib.AuthorizeURL`, `lib.NewOAuthState` and `lib.NewCallbackServer` implement the loopback
+OAuth flow used by `auth login`.
 
 ## Testing without hardware
 

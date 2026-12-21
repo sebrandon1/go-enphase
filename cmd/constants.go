@@ -21,6 +21,10 @@ const (
 	cmdNow            = "now"
 	cmdSync           = "sync"
 	cmdStore          = "store"
+	cmdDiscover       = "discover"
+	cmdProbe          = "probe"
+	cmdDoctor         = "doctor"
+	cmdLogin          = "login"
 	cmdMock           = "mock"
 	cmdRecord         = "record"
 )
