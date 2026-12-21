@@ -71,8 +71,11 @@ docs/                # Detailed documentation
   library-usage.md   # Go library examples, context-aware calls, SSE streaming
   api-coverage.md    # Endpoint-to-method mapping for cloud, Envoy, and auth APIs
   mcp.md             # MCP server: registration, tools, redaction
+
+  tui.md             # Terminal dashboard (examples/tui)
   ha-exporter.md     # Prometheus + Home Assistant MQTT exporter
 examples/
+  tui/               # Separate module: bubbletea live dashboard (go run . --demo)
   ha-exporter/       # Standalone Prometheus + Home Assistant MQTT exporter
 ```
 

@@ -18,6 +18,20 @@ import (
 // this error.
 var ErrStreamUnauthorized = errors.New("stream: unauthorized (401/403)")
 
+// ReconnectError is passed to the StreamMeter handler when a connection ends
+// and a retry has been scheduled. Delay is how long StreamMeter waits first.
+type ReconnectError struct {
+	Delay time.Duration
+	Err   error
+}
+
+func (e *ReconnectError) Error() string {
+	return fmt.Sprintf("stream disconnected, reconnecting in %s: %v", e.Delay, e.Err)
+}
+
+// Unwrap returns the underlying connection error.
+func (e *ReconnectError) Unwrap() error { return e.Err }
+
 // sseMaxLineBytes is the maximum SSE line the scanner will accept (1 MiB).
 const sseMaxLineBytes = 1 << 20
 
@@ -61,7 +75,7 @@ func (c *Client) StreamMeter(ctx context.Context, handler func(*StreamMeterEvent
 		}
 
 		if err != nil {
-			handler(nil, fmt.Errorf("stream disconnected, reconnecting in %s: %w", delay, err))
+			handler(nil, &ReconnectError{Delay: delay, Err: err})
 		}
 		select {
 		case <-time.After(delay):

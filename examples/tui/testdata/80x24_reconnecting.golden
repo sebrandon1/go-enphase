@@ -1,0 +1,24 @@
+go-enphase live  reconnecting in 8s  192.0.2.10
+
+POWER FLOW
+  Solar    5.50 kW generating ->    ...::---===++***##  ...::---===++***##
+  Grid    -2.50 kW exporting ->   ##***++===---::...  ##***++===---::...  
+  Home     3.00 kW (solar + grid)
+
+INVERTERS (4)  702 W total  updated 32s ago
+  000001 ####......  120W  000002 #####.....  157W  000003 #######...  194W
+  000004 ########..  231W
+
+! connection refused
+
+
+
+
+
+
+
+
+
+
+
+q quit  r refresh  i inverters  ? help

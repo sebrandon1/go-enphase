@@ -320,3 +320,15 @@ func TestStreamMeterReconnect(t *testing.T) {
 		t.Errorf("Expected at least 2 attempts (reconnect), got %d", attempts)
 	}
 }
+
+func TestReconnectError(t *testing.T) {
+	inner := errors.New("connection refused")
+	err := error(&ReconnectError{Delay: 4 * time.Second, Err: inner})
+	if got := err.Error(); got != "stream disconnected, reconnecting in 4s: connection refused" {
+		t.Errorf("message = %q", got)
+	}
+	var re *ReconnectError
+	if !errors.As(err, &re) || re.Delay != 4*time.Second || !errors.Is(err, inner) {
+		t.Errorf("errors.As/Is failed: %+v", re)
+	}
+}

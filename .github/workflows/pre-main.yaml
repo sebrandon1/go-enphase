@@ -107,6 +107,27 @@ jobs:
     - name: Build and test ha-exporter
       run: cd examples/ha-exporter && go build ./... && go test -race ./...
 
+  tui:
+    name: tui Build & Test
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v7
+
+    - name: Set up Go
+      uses: actions/setup-go@v7
+      with:
+        go-version-file: 'go.mod'
+
+    - name: Download dependencies
+      run: cd examples/tui && go mod download
+
+    - name: Verify dependencies
+      run: cd examples/tui && go mod verify
+
+    - name: Build and test tui
+      run: cd examples/tui && go build ./... && go test -race ./...
+
   vuln:
     name: Vulnerability Scan
     runs-on: ubuntu-latest
@@ -127,3 +148,6 @@ jobs:
 
     - name: Scan ha-exporter module
       run: cd examples/ha-exporter && govulncheck ./...
+
+    - name: Scan tui module
+      run: cd examples/tui && govulncheck ./...

@@ -1,0 +1,24 @@
+go-enphase live  * LIVE  192.0.2.10  last event 2s ago
+
+KEYS
+  q, Ctrl+C   quit (the terminal is restored)
+  r           refresh inverters and meter names now
+  i           show or hide the inverter pane
+  ?           toggle this help (Esc closes it)
+
+Power flow comes from the Envoy meter stream. Grid is positive when
+importing and negative when exporting. Inverters refresh every 45s.
+Battery data is not available on the local meter stream.
+
+
+
+
+
+
+
+
+
+
+
+
+q quit  r refresh  i inverters  ? help
