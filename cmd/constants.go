@@ -19,6 +19,8 @@ const (
 	cmdMeters         = "meters"
 	cmdMeterReadings  = "meter-readings"
 	cmdNow            = "now"
+	cmdSync           = "sync"
+	cmdStore          = "store"
 	cmdMock           = "mock"
 	cmdRecord         = "record"
 )

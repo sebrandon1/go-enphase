@@ -81,6 +81,7 @@ func init() {
 	rootCmd.PersistentFlags().StringVar(&envoySerial, "envoy-serial", "", "Envoy serial number")
 	rootCmd.PersistentFlags().StringVar(&configFile, "config", "", "Config file path (default: ~/.enphase/config)")
 	rootCmd.PersistentFlags().StringVarP(&outputFormat, "output", "o", "text", "Output format: text or json")
+	rootCmd.PersistentFlags().StringVar(&storePathFlag, "db", "", "Local store path (default: data.db next to the config file)")
 	rootCmd.PersistentFlags().BoolVar(&verbose, "verbose", false, "Log HTTP requests to stderr")
 	rootCmd.PersistentFlags().BoolVar(&dryRun, "dry-run", false, "Print the cloud API calls a command would make, without making them")
 	rootCmd.PersistentFlags().BoolVar(&noCache, "no-cache", false, "Bypass the on-disk response cache")
@@ -102,6 +103,9 @@ func init() {
 func requireSystemID() error {
 	if systemID != "" {
 		return nil
+	}
+	if fromStore {
+		return systemIDFromStore()
 	}
 
 	client, err := getCloudClient()

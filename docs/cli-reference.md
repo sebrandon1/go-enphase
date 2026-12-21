@@ -137,3 +137,25 @@ Firmware sets: `metered` (production and net-consumption meters), `non-metered`
 (inverters only, empty meter lists) and `no-meters` (older firmware: `/ivp/meters*` return 404).
 Every endpoint except `/info` requires a well-formed `Authorization: Bearer <jwt>` (any
 signature is accepted) and returns 401 otherwise.
+
+## Local store
+
+```bash
+# Backfill daily history into ~/.enphase/data.db (pure-Go SQLite, mode 0600, dir 0700)
+go-enphase sync
+go-enphase sync --dry-run           # print the range and API call count, call nothing
+go-enphase sync --since 2025-01-01  # refetch from a date instead of resuming
+go-enphase sync --inverters         # also snapshot per-inverter output from the local Envoy
+
+# Reports from the store, no network needed (month, week, compare, history, daily)
+go-enphase report month 2026-01 --from-store
+go-enphase store stats
+go-enphase store vacuum
+```
+
+`sync` resumes after the last stored day and stops at yesterday (today is incomplete), so
+re-running when up to date costs nothing; the cursor only moves in the same transaction that
+writes the rows. Consumption is optional: systems without a meter keep production only, with
+a warning. `--db PATH` overrides the database location (default `data.db` beside the config
+file). `report daily --from-store` still fetches the live summary for today's line.
+`interval` telemetry tables exist for upcoming features but are not populated yet.
