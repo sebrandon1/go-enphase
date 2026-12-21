@@ -1,0 +1,1 @@
+{"system_id":1234567,"devices":{"meters":[{"id":1,"name":"Production","last_report_at":1700000000,"channels":[{"channel_id":1,"last_report_at":1700000000,"power":735.5}]},{"id":2,"name":"Consumption","last_report_at":1700000000,"channels":[{"channel_id":1,"last_report_at":1700000000,"power":1310.2}]}]}}

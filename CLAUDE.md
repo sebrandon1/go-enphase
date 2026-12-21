@@ -105,11 +105,12 @@ enphase
     month [YYYY-MM]      # Aggregate stats for a calendar month
     compare [M1] [M2]    # Side-by-side month comparison
     history              # Export full production/consumption history to JSON
+  now                    # Latest telemetry in one cloud call (cached 60s)
   mock                   # Serve a fake Envoy (--port, --firmware, --stream-interval)
   version                # Print version
 ```
 
-Global flags: `--output json` (`-o json`), `--system-id`, `--api-key`, `--access-token`, `--refresh-token`, `--client-id`, `--client-secret`, `--envoy-ip`, `--envoy-token`, `--envoy-serial`, `--config`, `--rate` (on report commands).
+Global flags: `--output json` (`-o json`), `--system-id`, `--api-key`, `--access-token`, `--refresh-token`, `--client-id`, `--client-secret`, `--envoy-ip`, `--envoy-token`, `--envoy-serial`, `--config`, `--rate` (on report commands), `--dry-run`, `--no-cache`, `--ignore-quota`.
 
 ## Configuration
 
@@ -127,6 +128,7 @@ All environment variables / config keys:
 - `ENPHASE_ENVOY_IP` - Local Envoy gateway IP address (config file also accepts `ENVOY_IP`)
 - `ENPHASE_ENVOY_TOKEN` - Local Envoy JWT token (config file also accepts `ENVOY_TOKEN`)
 - `ENPHASE_ENVOY_SERIAL` - Envoy serial number (config file also accepts `ENVOY_SERIAL`)
+- `ENPHASE_MONTHLY_QUOTA` - Monthly cloud call budget for the quota guard (env only, default 1000)
 
 Token auto-refresh: when a refresh token, client ID, and client secret are configured, the client automatically refreshes expired access tokens and persists them back to the config file.
 

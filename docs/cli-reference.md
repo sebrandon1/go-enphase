@@ -103,6 +103,28 @@ go-enphase envoy stream --envoy-ip 192.168.1.100 --envoy-token $JWT
 go-enphase envoy record --envoy-ip 192.168.1.100 --envoy-token $JWT --out lib/mockenvoy/testdata/metered
 ```
 
+## Current power and API quota
+
+```bash
+# Latest telemetry with ONE cloud API call (cached on disk for 60 s)
+go-enphase now
+go-enphase now --no-cache       # force a fresh call
+
+# Show what a command would call, without calling it (nothing is sent or counted)
+go-enphase --dry-run report summary
+
+# Used and remaining quota appear in auth status
+go-enphase auth status
+```
+
+Every cloud request is counted in `quota.json` next to the config file (month counter plus
+the last minute; resets each calendar month). Usage over 80% of the monthly limit prints a
+warning on stderr and the CLI refuses further cloud calls at 100% unless `--ignore-quota`
+is passed. The limit defaults to 1000 (the free Watt plan) and is set with
+`ENPHASE_MONTHLY_QUOTA`; confirm your plan on the Enphase developer portal. An HTTP 409
+from Enphase is reported as a usage-limit error with the window and time to retry, and is
+never retried automatically.
+
 ## Mock Envoy
 
 ```bash

@@ -43,6 +43,11 @@ var authStatusCmd = &cobra.Command{
 			statusEnvoyTokenSet:   envoyToken != "",
 			statusEnvoySerialSet:  envoySerial != "",
 		}
+		q := newQuotaTracker()
+		status["quota_used_month"] = q.UsedThisMonth()
+		status["quota_used_last_minute"] = q.UsedLastMinute()
+		status["quota_limit"] = q.Limit
+		status["quota_remaining"] = q.Remaining()
 		printJSON(status)
 		return nil
 	},

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"os"
+	"path/filepath"
 	"testing"
 )
 
@@ -80,6 +81,9 @@ func TestAuthStatusFields(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			tt.setup()
 			defer tt.teardown()
+			origCfg := configFile
+			configFile = filepath.Join(t.TempDir(), "config")
+			defer func() { configFile = origCfg }()
 
 			orig := os.Stdout
 			r, w, _ := os.Pipe()
@@ -95,7 +99,7 @@ func TestAuthStatusFields(t *testing.T) {
 			var buf bytes.Buffer
 			_, _ = buf.ReadFrom(r)
 
-			var got map[string]bool
+			var got map[string]any
 			if err := json.Unmarshal(buf.Bytes(), &got); err != nil {
 				t.Fatalf("output is not valid JSON: %v\noutput: %s", err, buf.String())
 			}
@@ -106,11 +110,31 @@ func TestAuthStatusFields(t *testing.T) {
 					t.Errorf("field %q missing from output", field)
 					continue
 				}
-				if gotVal != wantVal {
+				if gotVal != any(wantVal) {
 					t.Errorf("field %q: want %v, got %v", field, wantVal, gotVal)
 				}
 			}
 		})
+	}
+}
+
+func TestAuthStatusReportsQuota(t *testing.T) {
+	origCfg := configFile
+	configFile = filepath.Join(t.TempDir(), "config")
+	defer func() { configFile = origCfg }()
+	t.Setenv(envMonthlyQuota, "50")
+
+	out := captureStdout(t, func() {
+		if err := authStatusCmd.RunE(nil, nil); err != nil {
+			t.Fatal(err)
+		}
+	})
+	var got map[string]any
+	if err := json.Unmarshal([]byte(out), &got); err != nil {
+		t.Fatal(err)
+	}
+	if got["quota_limit"] != float64(50) || got["quota_remaining"] != float64(50) || got["quota_used_month"] != float64(0) {
+		t.Errorf("unexpected quota fields: %v", got)
 	}
 }
 
