@@ -60,6 +60,7 @@ lib/                 # Library (API client, types, business logic)
   stream.go          # SSE real-time meter streaming from local Envoy with auto-reconnect
   structs.go         # API response types and data structures
   store/             # Local SQLite store (modernc.org/sqlite) and cloud sync
+  notify/            # Webhook / ntfy / Slack notifiers (retry on 5xx, not 4xx)
   mockenvoy/         # Fixture-driven fake Envoy (TLS, SSE) and fixture scrubber
   mockcloud/         # Fixture-driven fake cloud API v4
   *_test.go          # Unit tests for each module
@@ -113,6 +114,8 @@ enphase
   sync                   # Backfill daily history into the local SQLite store
   store                  # stats | vacuum for the local store
   doctor                 # Diagnose config, tokens, Envoy reachability (exit 1 on FAIL)
+  alerts                 # Open alarms/events + recommended action (exit 2 if any open)
+  watch                  # Rule-based polling with de-duplicated notifications
   mock                   # Serve a fake Envoy (--port, --firmware, --stream-interval)
   version                # Print version
 ```
@@ -136,6 +139,7 @@ All environment variables / config keys:
 - `ENPHASE_ENVOY_TOKEN` - Local Envoy JWT token (config file also accepts `ENVOY_TOKEN`)
 - `ENPHASE_ENVOY_SERIAL` - Envoy serial number (config file also accepts `ENVOY_SERIAL`)
 - `ENPHASE_MONTHLY_QUOTA` - Monthly cloud call budget for the quota guard (env only, default 1000)
+- `ENPHASE_NOTIFY_WEBHOOK_URL`, `ENPHASE_NOTIFY_NTFY_URL`, `ENPHASE_NOTIFY_NTFY_TOKEN`, `ENPHASE_NOTIFY_SLACK_URL` - `watch` notification destinations
 
 Token auto-refresh: when a refresh token, client ID, and client secret are configured, the client automatically refreshes expired access tokens and persists them back to the config file.
 

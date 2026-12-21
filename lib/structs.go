@@ -281,3 +281,54 @@ type TelemetryDevice struct {
 	Power           float64 `json:"power"`
 	OperationalMode string  `json:"operational_mode"`
 }
+
+// AlarmDevice is one device affected by an alarm.
+type AlarmDevice struct {
+	SerialNumber string `json:"serial_number"`
+	StartDate    int64  `json:"start_date"`
+	EndDate      int64  `json:"end_date"`
+}
+
+// Alarm is an alarm as returned by the Enphase v4 open_alarms and alarms
+// endpoints. Severity: 1 fatal, 2 error, 3 warning, 4 info, 5 debug, 6 none.
+type Alarm struct {
+	ID             string                   `json:"id"`
+	EventTypeID    int                      `json:"event_type_id"`
+	AlarmStartTime int64                    `json:"alarm_start_time"`
+	Severity       int                      `json:"severity"`
+	Events         map[string][]AlarmDevice `json:"events"`
+}
+
+// Event is an event as returned by the open_events and events endpoints.
+// Status is Info (transient), Open or Closed; EventEndTime is nil while open.
+type Event struct {
+	Status         string `json:"status"`
+	EventTypeID    int    `json:"event_type_id"`
+	EventStartTime int64  `json:"event_start_time"`
+	EventEndTime   *int64 `json:"event_end_time"`
+	SerialNumber   string `json:"serial_number"`
+}
+
+// EventType describes a kind of alarm or event and Enphase's recommended action.
+type EventType struct {
+	EventTypeID       int    `json:"event_type_id"`
+	EventTypeKey      int    `json:"event_type_key"`
+	Stateful          bool   `json:"stateful"`
+	EventName         string `json:"event_name"`
+	EventDescription  string `json:"event_description"`
+	RecommendedAction string `json:"recommended_action"`
+}
+
+// The v4 API groups list responses under a map key (for example "alarms":
+// {"alarms": [...]}), so each wrapper flattens the groups.
+type alarmsResponse struct {
+	Alarms map[string][]Alarm `json:"alarms"`
+}
+
+type eventsResponse struct {
+	Events map[string][]Event `json:"events"`
+}
+
+type eventTypesResponse struct {
+	EventTypes map[string][]EventType `json:"event_types"`
+}

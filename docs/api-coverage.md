@@ -15,6 +15,11 @@
 
 Also: `latest_telemetry` (`GetLatestTelemetry[Ctx]`, `enphase now`). The response shape is
 modeled from the Enphase v4 docs and tolerates unknown fields; verify against a live system.
+Alarms and events (`ListOpenAlarms`, `ListOpenEvents`, `ListEventTypes`, `ListAlarmHistory`,
+`ListEventHistory`; `alerts`, `watch`): `open_alarms`, `open_events`, `alarms`,
+`events`, plus the account-wide `/api/v4/systems/event_types`. Response shapes follow
+Enphase's published v4 swagger spec (lists are grouped under a map key and flattened by the
+client); they were not checked against a live system.
 
 ## Local Envoy
 

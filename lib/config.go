@@ -25,6 +25,13 @@ type Config struct {
 	EnvoyToken   string
 	EnvoySerial  string
 	Timezone     string
+
+	// Notification destinations for `watch`. URLs may embed secrets, so they
+	// are config/env only, never flags.
+	NotifyWebhookURL string
+	NotifyNtfyURL    string
+	NotifyNtfyToken  string
+	NotifySlackURL   string
 }
 
 // DefaultConfigPath returns the default config file path (~/.enphase/config).
@@ -76,6 +83,11 @@ func LoadConfig(path string) (*Config, error) {
 		EnvoyToken:   envoyToken,
 		EnvoySerial:  envoySerial,
 		Timezone:     vars["ENPHASE_TIMEZONE"],
+
+		NotifyWebhookURL: vars["ENPHASE_NOTIFY_WEBHOOK_URL"],
+		NotifyNtfyURL:    vars["ENPHASE_NOTIFY_NTFY_URL"],
+		NotifyNtfyToken:  vars["ENPHASE_NOTIFY_NTFY_TOKEN"],
+		NotifySlackURL:   vars["ENPHASE_NOTIFY_SLACK_URL"],
 	}, nil
 }
 
