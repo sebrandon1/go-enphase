@@ -84,3 +84,24 @@ func TestMissingCredentialsAre401(t *testing.T) {
 		}
 	}
 }
+
+func TestAlertEndpoints(t *testing.T) {
+	srv := mockcloud.NewServer()
+	defer srv.Close()
+	orig := lib.CloudBaseURL
+	lib.CloudBaseURL = srv.URL
+	defer func() { lib.CloudBaseURL = orig }()
+	c, err := lib.NewClient("key", "token")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if a, err := c.ListOpenAlarms(mockcloud.SystemID); err != nil || len(a) != 1 || a[0].Severity != 3 {
+		t.Errorf("ListOpenAlarms: %+v, %v", a, err)
+	}
+	if e, err := c.ListOpenEvents(mockcloud.SystemID); err != nil || len(e) != 1 || e[0].Status != "Open" {
+		t.Errorf("ListOpenEvents: %+v, %v", e, err)
+	}
+	if ty, err := c.ListEventTypes(); err != nil || len(ty) != 1 || ty[0].RecommendedAction == "" {
+		t.Errorf("ListEventTypes: %+v, %v", ty, err)
+	}
+}

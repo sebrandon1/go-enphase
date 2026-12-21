@@ -1,0 +1,1 @@
+{"system_id":1234567,"alarms":{"alarms":[{"id":"1001","event_type_id":42,"alarm_start_time":1700000000,"severity":3,"events":{"microinverter":[{"serial_number":"SN000001","start_date":1700000000,"end_date":0}]}}]}}
