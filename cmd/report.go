@@ -12,6 +12,10 @@ import (
 )
 
 var dailyDays int
+
+// daysInMonth is the most days a calendar month can span.
+const daysInMonth = 31
+
 var weekDays int
 var historyOutput string
 var ratePerKWh float64
@@ -503,6 +507,9 @@ var reportWeekCmd = &cobra.Command{
 	Short: "Last N complete days: production, consumption, totals, and averages",
 	Long:  "Shows a table of the last N complete calendar days (default 7) with production, consumption, and net values, plus totals and averages. Unlike 'report daily', this contains only fully complete days — no in-progress today data. Use --days to change the window.",
 	RunE: func(cmd *cobra.Command, args []string) error {
+		if err := checkReportFormat(); err != nil {
+			return err
+		}
 		if err := requireSystemID(); err != nil {
 			return err
 		}
@@ -542,6 +549,9 @@ var reportWeekCmd = &cobra.Command{
 		}
 
 		rows := lib.BuildDailyRows(prod, cons, weekDays)
+		if done, err := emitReportFormat(fmt.Sprintf("Production report: last %d days", weekDays), rows); done {
+			return err
+		}
 		if isJSONOutput() {
 			out := weekJSON{Days: len(rows), Rows: rows}
 			if len(rows) > 0 {
@@ -569,6 +579,9 @@ var reportMonthCmd = &cobra.Command{
 	Short: "Aggregate stats for a calendar month: total, average, best/worst day",
 	Long:  "Shows total production, daily average, best day, worst day, and consumption stats for a single calendar month. Defaults to the current month (partial if in progress). For side-by-side comparison of two months use 'report compare'.",
 	RunE: func(cmd *cobra.Command, args []string) error {
+		if err := checkReportFormat(); err != nil {
+			return err
+		}
 		if err := requireSystemID(); err != nil {
 			return err
 		}
@@ -614,6 +627,9 @@ var reportMonthCmd = &cobra.Command{
 			cons = nil
 		}
 
+		if done, err := emitReportFormat("Production report: "+month, lib.BuildDailyRows(prod, cons, daysInMonth)); done {
+			return err
+		}
 		if isJSONOutput() {
 			out := monthJSON{Month: month, SystemID: systemID, RatePerKWh: ratePerKWh}
 			if prod != nil && len(prod.Production) > 0 {

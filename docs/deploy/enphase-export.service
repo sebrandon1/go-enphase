@@ -1,0 +1,20 @@
+# Install: copy to /etc/systemd/system/, put credentials in /etc/enphase/env (mode 0600), then
+#   systemctl daemon-reload && systemctl enable --now enphase-export
+[Unit]
+Description=go-enphase metrics exporter
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+EnvironmentFile=/etc/enphase/env
+ExecStart=/usr/local/bin/enphase export --sink prometheus --listen 127.0.0.1:9090
+Restart=on-failure
+RestartSec=30
+DynamicUser=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

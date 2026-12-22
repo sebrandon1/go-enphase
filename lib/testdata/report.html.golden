@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Production report: 2026-05</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;margin:2rem auto;max-width:48rem;padding:0 1rem}
+table{border-collapse:collapse;width:100%}th,td{padding:.25rem .5rem;border-bottom:1px solid #ddd;text-align:right}
+th:first-child,td:first-child{text-align:left}.note{color:#555;font-size:.9rem}</style></head>
+<body><h1>Production report: 2026-05</h1>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 180" width="640" height="180" role="img" aria-label="Daily production in kWh"><rect x="63.5" y="24.0" width="118.4" height="132.0" fill="#e8a317"><title>2026-05-01: 20.50 kWh</title></rect><line x1="63.5" x2="181.9" y1="40.1" y2="40.1" stroke="#2f6fb3" stroke-width="2"/><rect x="260.8" y="91.6" width="118.4" height="64.4" fill="#e8a317"><title>2026-05-02: 10.00 kWh</title></rect><rect x="458.1" y="156.0" width="118.4" height="0.0" fill="#e8a317"><title>2026-05-03: 0.00 kWh</title></rect><line x1="458.1" x2="576.5" y1="77.1" y2="77.1" stroke="#2f6fb3" stroke-width="2"/><line x1="24" x2="616" y1="156" y2="156" stroke="#888"/><text x="24" y="172" font-size="10" fill="#555">2026-05-01</text><text x="616" y="172" font-size="10" fill="#555" text-anchor="end">2026-05-03</text><text x="24" y="12" font-size="10" fill="#555">max 20.50 kWh (bars: production, ticks: consumption)</text></svg>
+<table><thead><tr><th>Date</th><th>Production kWh</th><th>Consumption kWh</th><th>Net kWh</th><th>Value $</th></tr></thead><tbody>
+<tr><td>2026-05-01</td><td>20.50</td><td>18.00</td><td>2.50</td><td>5.12</td></tr>
+<tr><td>2026-05-02</td><td>10.00</td><td>0.00</td><td>10.00</td><td>2.50</td></tr>
+<tr><td>2026-05-03</td><td>0.00</td><td>12.25</td><td>-12.25</td><td>0.00</td></tr>
+</tbody></table>
+<p><strong>Total:</strong> 30.50 kWh produced over 3 day(s), 30.25 kWh consumed, net 0.25 kWh.</p>
+<p><strong>Value at 0.25 per kWh:</strong> 7.62</p>
+<p class="note"><strong>CO2 avoided (estimate):</strong> 12 kg, using 0.386 kg CO2 per kWh. Grid emissions vary by region and year.</p>
+</body></html>

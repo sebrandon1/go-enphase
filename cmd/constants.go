@@ -28,6 +28,7 @@ const (
 	cmdLogin          = "login"
 	cmdAlerts         = "alerts"
 	cmdWatch          = "watch"
+	cmdExport         = "export"
 	cmdMock           = "mock"
 	cmdRecord         = "record"
 )

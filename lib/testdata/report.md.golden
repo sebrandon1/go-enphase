@@ -1,0 +1,13 @@
+# Production report: 2026-05
+
+| Date | Production kWh | Consumption kWh | Net kWh | Value $ |
+|---|---|---|---|---|
+| 2026-05-01 | 20.50 | 18.00 | 2.50 | 5.12 |
+| 2026-05-02 | 10.00 | 0.00 | 10.00 | 2.50 |
+| 2026-05-03 | 0.00 | 12.25 | -12.25 | 0.00 |
+
+**Total:** 30.50 kWh produced over 3 day(s), 30.25 kWh consumed, net 0.25 kWh.
+
+**Value at 0.25 per kWh:** 7.62
+
+**CO2 avoided (estimate):** 12 kg, using 0.386 kg CO2 per kWh. Grid emissions vary by region and year; treat this as an estimate.

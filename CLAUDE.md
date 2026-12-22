@@ -68,6 +68,9 @@ lib/                 # Library (API client, types, business logic)
   mcp/               # MCP server (stdio JSON-RPC), read-only tools, secret/serial redaction
   mockenvoy/         # Fixture-driven fake Envoy (TLS, SSE) and fixture scrubber
   mockcloud/         # Fixture-driven fake cloud API v4
+  export/            # Export hub: collector, Prometheus/Influx/OTLP/PVOutput sinks
+  render.go          # csv/md/html report renderers (SVG chart)
+  summaries.go       # SREC and annual production summaries
   *_test.go          # Unit tests for each module
 docs/                # Detailed documentation
   cli-reference.md   # All CLI commands with examples
@@ -78,6 +81,7 @@ docs/                # Detailed documentation
 
   tui.md             # Terminal dashboard (examples/tui)
   ha-exporter.md     # Prometheus + Home Assistant MQTT exporter
+  export.md          # `enphase export`, report formats, SREC/tax/CO2, Grafana, Docker, systemd
 examples/
   tui/               # Separate module: bubbletea live dashboard (go run . --demo)
   ha-exporter/       # Standalone Prometheus + Home Assistant MQTT exporter
@@ -134,6 +138,7 @@ enphase
   alerts                 # Open alarms/events + recommended action (exit 2 if any open)
   watch                  # Rule-based polling with de-duplicated notifications
   mcp                    # MCP server over stdio (Claude Desktop / Claude Code), read-only
+  export                 # Live export to prometheus/influx/otlp/pvoutput sinks (--once for cron)
   mock                   # Serve a fake Envoy (--port, --firmware, --stream-interval)
   version                # Print version
 ```

@@ -194,3 +194,17 @@ func TestLoadConfigNotifyKeys(t *testing.T) {
 		t.Errorf("cfg = %+v", cfg)
 	}
 }
+
+func TestLoadConfigKeepsUnknownKeysInVars(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config")
+	if err := os.WriteFile(path, []byte("ENPHASE_INFLUX_URL=http://i\nENPHASE_OTLP_TOKEN=secret\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := LoadConfig(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.Vars["ENPHASE_INFLUX_URL"] != "http://i" || cfg.Vars["ENPHASE_OTLP_TOKEN"] != "secret" || cfg.Vars["MISSING"] != "" {
+		t.Errorf("vars = %v", cfg.Vars)
+	}
+}
