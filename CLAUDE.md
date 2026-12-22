@@ -55,6 +55,7 @@ lib/                 # Library (API client, types, business logic)
   envoy.go           # Local Envoy: production, sensor readings, inverters, meters
   config.go          # Config file loading/saving (~/.enphase/config), atomic writes
   format.go          # Human-readable table/summary formatters for all data types
+  tariff.go          # Tariff file schema and bill engine (flat/net billing/net metering, tiers, periods)
   report.go          # Report formatting and statistics (daily, week, month, compare, history)
   retry.go           # HTTP retry transport with exponential backoff for GET requests
   stream.go          # SSE real-time meter streaming from local Envoy with auto-reconnect
@@ -118,6 +119,8 @@ enphase
     week                 # Last N complete days with totals/averages (--days N)
     month [YYYY-MM]      # Aggregate stats for a calendar month
     compare [M1] [M2]    # Side-by-side month comparison
+    bill [YYYY-MM]       # Bill estimate with/without solar (--tariff FILE or --rate, --system-cost)
+    compare-tariffs [M]  # Price a month under several --tariff files
     history              # Export full production/consumption history to JSON
   now                    # Latest telemetry in one cloud call (cached 60s)
   sync                   # Backfill daily history into the local SQLite store

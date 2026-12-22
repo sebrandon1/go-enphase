@@ -26,6 +26,8 @@ var endpoints = map[string]string{
 	systemPrefix + "/devices":                   "devices.json",
 	systemPrefix + "/energy_lifetime":           "energy_lifetime.json",
 	systemPrefix + "/consumption_lifetime":      "consumption_lifetime.json",
+	systemPrefix + "/energy_import_lifetime":    "energy_import_lifetime.json",
+	systemPrefix + "/energy_export_lifetime":    "energy_export_lifetime.json",
 	systemPrefix + "/battery_lifetime":          "battery_lifetime.json",
 	systemPrefix + "/production_meter_readings": "production_meter_readings.json",
 	systemPrefix + "/latest_telemetry":          "latest_telemetry.json",

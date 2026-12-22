@@ -287,3 +287,17 @@ Duplicate serials, two panels in one cell, unknown serials and non-numeric or ne
 positions are all rejected with line numbers. `--layout` prints a shaded grid
 (`██` at least 95% of the fleet median, `▓▓` 80-95%, `▒▒` 50-80%, `░░` below 50%, `??` no
 data); `--svg` writes the same grid as a standalone SVG with the percentage in each cell.
+
+
+## Bill estimates
+
+```bash
+go-enphase report bill 2026-05 --tariff plan.json --system-cost 22000
+go-enphase report bill --rate 0.18
+go-enphase report compare-tariffs 2026-05 --tariff current.json --tariff proposed.json
+```
+
+Prices a month with and without solar under a tariff file (net metering, net billing, flat,
+tiers, seasonal periods) and reports self-sufficiency and payback progress. See
+[tariffs.md](tariffs.md) for the file format and assumptions.
+

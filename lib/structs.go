@@ -488,3 +488,17 @@ type EVLifetime struct {
 	StartDate   string `json:"start_date"`
 	Consumption []int  `json:"consumption"`
 }
+
+// EnergyImportLifetime is daily energy imported from the grid, in Wh.
+type EnergyImportLifetime struct {
+	SystemID  int    `json:"system_id"`
+	StartDate string `json:"start_date"`
+	Import    []int  `json:"import"`
+}
+
+// EnergyExportLifetime is daily energy exported to the grid, in Wh.
+type EnergyExportLifetime struct {
+	SystemID  int    `json:"system_id"`
+	StartDate string `json:"start_date"`
+	Export    []int  `json:"export"`
+}

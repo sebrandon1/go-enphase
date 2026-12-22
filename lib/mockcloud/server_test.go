@@ -49,6 +49,12 @@ func TestEveryEndpointDecodesIntoLibStructs(t *testing.T) {
 	if e, err := c.GetConsumptionLifetime(id, "2023-11-01", "2023-11-07"); err != nil || len(e.Consumption) != 7 {
 		t.Errorf("GetConsumptionLifetime: %v, %v", e, err)
 	}
+	if e, err := c.GetEnergyImportLifetime(id, "2023-11-01", "2023-11-07"); err != nil || len(e.Import) != 7 || e.Import[0] != 4500 {
+		t.Errorf("GetEnergyImportLifetime: %+v, %v", e, err)
+	}
+	if e, err := c.GetEnergyExportLifetime(id, "2023-11-01", "2023-11-07"); err != nil || len(e.Export) != 7 || e.Export[6] != 800 {
+		t.Errorf("GetEnergyExportLifetime: %+v, %v", e, err)
+	}
 	if lt, err := c.GetLatestTelemetry(id); err != nil || len(lt.Devices["meters"]) != 2 {
 		t.Errorf("GetLatestTelemetry: %v, %v", lt, err)
 	}

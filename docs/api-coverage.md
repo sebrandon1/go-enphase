@@ -63,3 +63,9 @@ against real hardware.
 
 Cloud v4 (shapes from Enphase's swagger spec): `ev_charger/devices`,
 `ev_charger/{serial}/sessions`, `/schedules` and `/lifetime`.
+
+## Grid import and export
+
+`energy_import_lifetime` and `energy_export_lifetime` (cloud v4, need a consumption meter) are
+available as `GetEnergyImportLifetimeCtx` and `GetEnergyExportLifetimeCtx` and used by `report bill`.
+
