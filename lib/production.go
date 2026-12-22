@@ -79,3 +79,37 @@ func (c *Client) GetConsumptionLifetimeCtx(ctx context.Context, systemID, startD
 	}
 	return &result, nil
 }
+
+// GetEnergyImportLifetime returns daily grid import (Wh); it needs a consumption meter.
+func (c *Client) GetEnergyImportLifetime(systemID, startDate, endDate string) (*EnergyImportLifetime, error) {
+	return c.GetEnergyImportLifetimeCtx(context.Background(), systemID, startDate, endDate)
+}
+
+// GetEnergyImportLifetimeCtx is GetEnergyImportLifetime with a context.
+func (c *Client) GetEnergyImportLifetimeCtx(ctx context.Context, systemID, startDate, endDate string) (*EnergyImportLifetime, error) {
+	if err := validateSystemID(systemID); err != nil {
+		return nil, err
+	}
+	var result EnergyImportLifetime
+	if err := c.cloudGetWithParamsCtx(ctx, CloudBaseURL+"/api/v4/systems/"+systemID+"/energy_import_lifetime", dateParams(startDate, endDate), &result); err != nil {
+		return nil, err
+	}
+	return &result, nil
+}
+
+// GetEnergyExportLifetime returns daily grid export (Wh); it needs a consumption meter.
+func (c *Client) GetEnergyExportLifetime(systemID, startDate, endDate string) (*EnergyExportLifetime, error) {
+	return c.GetEnergyExportLifetimeCtx(context.Background(), systemID, startDate, endDate)
+}
+
+// GetEnergyExportLifetimeCtx is GetEnergyExportLifetime with a context.
+func (c *Client) GetEnergyExportLifetimeCtx(ctx context.Context, systemID, startDate, endDate string) (*EnergyExportLifetime, error) {
+	if err := validateSystemID(systemID); err != nil {
+		return nil, err
+	}
+	var result EnergyExportLifetime
+	if err := c.cloudGetWithParamsCtx(ctx, CloudBaseURL+"/api/v4/systems/"+systemID+"/energy_export_lifetime", dateParams(startDate, endDate), &result); err != nil {
+		return nil, err
+	}
+	return &result, nil
+}
