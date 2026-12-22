@@ -45,10 +45,17 @@ const (
 	pathMeters        = "/ivp/meters"
 	pathMeterReadings = "/ivp/meters/readings"
 	pathStreamMeter   = "/stream/meter"
-	contentTypeJSON   = "application/json"
-	contentTypeXML    = "application/xml"
-	headerAuthorize   = "Authorization"
-	bearerPrefix      = "Bearer "
+
+	pathEnsembleInventory = "/ivp/ensemble/inventory"
+	pathEnsemblePower     = "/ivp/ensemble/power"
+	pathEnsembleSecCtrl   = "/ivp/ensemble/secctrl"
+	pathEnsembleRelay     = "/ivp/ensemble/relay"
+	pathLiveData          = "/ivp/livedata/status"
+	pathTariff            = "/admin/lib/tariff"
+	contentTypeJSON       = "application/json"
+	contentTypeXML        = "application/xml"
+	headerAuthorize       = "Authorization"
+	bearerPrefix          = "Bearer "
 )
 
 // routes maps a request path to its fixture file name.
@@ -60,6 +67,13 @@ var routes = map[string]string{
 	pathMeters:        "meters.json",
 	pathMeterReadings: "meter_readings.json",
 	pathInfo:          "info.xml",
+
+	pathEnsembleInventory: "ensemble_inventory.json",
+	pathEnsemblePower:     "ensemble_power.json",
+	pathEnsembleSecCtrl:   "ensemble_secctrl.json",
+	pathEnsembleRelay:     "ensemble_relay.json",
+	pathLiveData:          "livedata_status.json",
+	pathTariff:            "tariff.json",
 }
 
 // sharedFixtures are not duplicated per firmware; they fall back to Metered.
@@ -105,6 +119,9 @@ func Endpoints() map[string]string {
 	for k, v := range routes {
 		out[k] = v
 	}
+	// The tariff holds site and utility details that scrubbing cannot reliably
+	// anonymize, so record mode never captures it.
+	delete(out, pathTariff)
 	return out
 }
 

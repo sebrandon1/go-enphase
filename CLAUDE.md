@@ -92,6 +92,7 @@ enphase
     energy-lifetime      # Get lifetime energy production history
     consumption          # Get lifetime consumption history
     battery              # Get battery status
+    ev                   # devices | sessions | schedules | lifetime (IQ EV Charger)
   auth
     status               # Show token status (no secrets displayed)
     refresh              # Refresh access token (--save to persist)
@@ -103,6 +104,8 @@ enphase
     inverters            # Get per-inverter production data
     meters               # Get meter configuration
     meter-readings       # Get latest meter readings
+    battery              # Local battery inventory, power and state of charge
+    grid                 # Grid-tied or islanded, relay state, live flows
     stream               # Stream live meter events (SSE, Ctrl+C to stop)
     discover             # Find Envoys on the LAN (mDNS + local /24 scan), --save to config
     probe                # Which endpoints this firmware supports

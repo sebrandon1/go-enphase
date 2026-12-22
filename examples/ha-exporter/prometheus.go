@@ -13,6 +13,8 @@ var (
 	energyTodayDesc  = prometheus.NewDesc("enphase_energy_today_wh", "Energy produced today in watt-hours.", nil, nil)
 	energyLifeDesc   = prometheus.NewDesc("enphase_energy_lifetime_wh", "Lifetime energy production in watt-hours.", nil, nil)
 	netPowerDesc     = prometheus.NewDesc("enphase_net_power_watts", "Net power (production minus consumption) in watts.", nil, nil)
+	batterySOCDesc   = prometheus.NewDesc("enphase_battery_soc_percent", "Aggregate battery state of charge in percent (only when a battery is present).", nil, nil)
+	gridConnDesc     = prometheus.NewDesc("enphase_grid_connected", "1 when the site is grid-tied, 0 when islanded (only when known).", nil, nil)
 	inverterDesc     = prometheus.NewDesc("enphase_inverter_watts", "Per-inverter current production in watts.", []string{"serial"}, nil)
 )
 
@@ -27,6 +29,8 @@ func (s *snapshotCollector) Describe(ch chan<- *prometheus.Desc) {
 	ch <- energyTodayDesc
 	ch <- energyLifeDesc
 	ch <- netPowerDesc
+	ch <- batterySOCDesc
+	ch <- gridConnDesc
 	ch <- inverterDesc
 }
 
@@ -36,6 +40,12 @@ func (s *snapshotCollector) Collect(ch chan<- prometheus.Metric) {
 	ch <- prometheus.MustNewConstMetric(energyTodayDesc, prometheus.GaugeValue, snap.EnergyTodayWh)
 	ch <- prometheus.MustNewConstMetric(energyLifeDesc, prometheus.CounterValue, snap.EnergyLifetimeWh)
 	ch <- prometheus.MustNewConstMetric(netPowerDesc, prometheus.GaugeValue, snap.NetPowerW)
+	if snap.HaveBattery {
+		ch <- prometheus.MustNewConstMetric(batterySOCDesc, prometheus.GaugeValue, snap.BatterySOC)
+	}
+	if snap.HaveGrid {
+		ch <- prometheus.MustNewConstMetric(gridConnDesc, prometheus.GaugeValue, snap.GridConnected)
+	}
 	for serial, watts := range snap.InverterWatts {
 		ch <- prometheus.MustNewConstMetric(inverterDesc, prometheus.GaugeValue, watts, serial)
 	}

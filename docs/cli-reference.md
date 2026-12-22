@@ -221,3 +221,23 @@ condition clears a "Resolved" notification is sent. **Quota:** each poll makes 2
 plan (about 1,000 a month, confirm on the developer portal) use `--interval 1h` or more, or
 disable `zero-production` and `stale-report`, which are the ones needing the summary call.
 
+
+## Battery, grid and EV (read-only)
+
+```bash
+# Local Envoy (Ensemble gateways)
+go-enphase envoy battery     # batteries, per-battery power and charge, aggregate state of charge
+go-enphase envoy grid        # grid-tied or islanded, relay state, live flows, storage settings
+
+# Cloud (IQ EV Charger); the charger defaults to the only one on the system
+go-enphase get ev devices
+go-enphase get ev sessions --start-date 2026-01-01 --end-date 2026-01-31 --limit 50
+go-enphase get ev schedules --serial 202320010308
+go-enphase get ev lifetime --start-date 2026-01-01
+```
+
+On a gateway with no battery system, or older firmware, the local commands say so
+("not available on this gateway") instead of printing an HTTP error. `envoy grid` still prints
+when the tariff (storage settings) is refused, which can need an installer-level token. These
+commands never change anything; see [ensemble-writes.md](ensemble-writes.md) for why writes are
+out of scope.

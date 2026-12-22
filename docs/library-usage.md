@@ -135,3 +135,19 @@ When a stream connection ends, the `StreamMeter` handler receives a `*lib.Reconn
 carrying the backoff `Delay` and the underlying error (use `errors.As`). `lib.ErrStreamUnauthorized`
 is delivered once and stops the loop. See `examples/tui` for a consumer.
 
+## Battery, grid and EV
+
+```go
+inv, err := envoy.GetEnsembleInventoryCtx(ctx)
+if errors.Is(err, lib.ErrUnsupportedFirmware) {
+    // no battery system, or firmware without this endpoint
+}
+sec, _ := envoy.GetEnsembleSecCtrlCtx(ctx)       // aggregate state of charge
+relay, _ := envoy.GetEnsembleRelayCtx(ctx)
+live, _ := envoy.GetLiveDataStatusCtx(ctx)
+grid := lib.DeriveGridStatus(relay, live)        // grid-tied or islanded
+
+chargers, _ := cloud.ListEVChargersCtx(ctx, "1234567")
+sessions, _ := cloud.GetEVSessionsCtx(ctx, "1234567", chargers[0].SerialNumber,
+    lib.EVSessionOptions{StartDate: "2026-01-01", Limit: 50})
+```

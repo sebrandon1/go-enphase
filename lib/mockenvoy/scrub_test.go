@@ -11,6 +11,7 @@ func TestScrubJSON(t *testing.T) {
 	}{
 		{"serial string key", `{"serialNumber":"482212345678"}`, `{"serialNumber":"SN000001"}`},
 		{"serial snake case", `{"serial_number":"abc"}`, `{"serial_number":"SN000001"}`},
+		{"ensemble serial_num", `{"serial_num":"122200012345"}`, `{"serial_num":"SN000001"}`},
 		{"numeric serial", `{"serialNumber":482212345678}`, `{"serialNumber":"SN000001"}`},
 		{"same serial stable", `[{"sn":"A"},{"sn":"B"},{"sn":"A"}]`, `[{"sn":"SN000001"},{"sn":"SN000002"},{"sn":"SN000001"}]`},
 		{"token redacted", `{"access_token":"eyJhbGciOi.payload.sig"}`, `{"access_token":"REDACTED"}`},

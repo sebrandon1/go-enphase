@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"sync"
 	"time"
 
@@ -15,7 +16,13 @@ type Snapshot struct {
 	EnergyLifetimeWh float64
 	NetPowerW        float64
 	InverterWatts    map[string]float64
-	UpdatedAt        time.Time
+	// BatterySOC is the aggregate battery state of charge in percent; valid only when HaveBattery.
+	BatterySOC  float64
+	HaveBattery bool
+	// GridConnected is 1 when grid-tied and 0 when islanded; valid only when HaveGrid.
+	GridConnected float64
+	HaveGrid      bool
+	UpdatedAt     time.Time
 }
 
 // collectResult holds the values polled from each source plus per-source success flags.
@@ -26,9 +33,13 @@ type collectResult struct {
 	envoyPower     float64
 	netPower       float64
 	inverters      map[string]float64
+	batterySOC     float64
+	gridConnected  float64
 	cloudOK        bool
 	envoyOK        bool
 	invertersOK    bool
+	batteryOK      bool
+	gridOK         bool
 }
 
 // mergeSnapshot merges res into prev, copying each source's values only when that source
@@ -50,7 +61,13 @@ func mergeSnapshot(prev Snapshot, res collectResult, now time.Time) Snapshot {
 	if res.invertersOK {
 		next.InverterWatts = res.inverters
 	}
-	if res.cloudOK || res.envoyOK || res.invertersOK {
+	if res.batteryOK {
+		next.BatterySOC, next.HaveBattery = res.batterySOC, true
+	}
+	if res.gridOK {
+		next.GridConnected, next.HaveGrid = res.gridConnected, true
+	}
+	if res.cloudOK || res.envoyOK || res.invertersOK || res.batteryOK || res.gridOK {
 		next.UpdatedAt = now
 	}
 	return next
@@ -163,70 +180,21 @@ func (c *Collector) collect(ctx context.Context) {
 	var mu sync.Mutex
 	var res collectResult
 
+	run := func(fn func(context.Context, *collectResult, *sync.Mutex)) {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			fn(ctx, &res, &mu)
+		}()
+	}
 	if c.shouldPollCloud(time.Now()) {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			summary, err := c.client.GetSystemSummaryCtx(ctx, c.cfg.SystemID)
-			if err != nil {
-				Warn("cloud summary error: %v", err)
-				return
-			}
-			mu.Lock()
-			res.cloudPower = float64(summary.CurrentPower)
-			res.energyToday = float64(summary.EnergyToday)
-			res.energyLifetime = float64(summary.EnergyLifetime)
-			res.cloudOK = true
-			mu.Unlock()
-		}()
+		run(c.pollCloud)
 	}
-
 	if c.envoy != nil {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			prod, err := c.envoy.GetEnvoyProductionCtx(ctx)
-			if err != nil {
-				Warn("envoy production error: %v", err)
-				return
-			}
-			var envoyPower, netPower float64
-			for _, p := range prod.Production {
-				if p.Type == "inverters" {
-					envoyPower = p.WNow
-				}
-			}
-			for _, cons := range prod.Consumption {
-				if cons.MeasurementType == "total-consumption" {
-					netPower = envoyPower - cons.WNow
-				}
-			}
-			mu.Lock()
-			res.envoyPower = envoyPower
-			res.netPower = netPower
-			res.envoyOK = true
-			mu.Unlock()
-		}()
-
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			readings, err := c.envoy.GetInverterReadingsCtx(ctx)
-			if err != nil {
-				Warn("inverter readings error: %v", err)
-				return
-			}
-			m := make(map[string]float64, len(readings))
-			for _, inv := range readings {
-				m[inv.SerialNumber] = float64(inv.LastReportWatts)
-			}
-			mu.Lock()
-			res.inverters = m
-			res.invertersOK = true
-			mu.Unlock()
-		}()
+		run(c.pollEnvoyProduction)
+		run(c.pollInverters)
+		run(c.pollBatteryAndGrid)
 	}
-
 	wg.Wait()
 
 	c.mu.Lock()
@@ -234,9 +202,121 @@ func (c *Collector) collect(ctx context.Context) {
 	c.snap = mergeSnapshot(prev, res, time.Now())
 	c.mu.Unlock()
 
-	if res.cloudOK || res.envoyOK || res.invertersOK {
+	if res.cloudOK || res.envoyOK || res.invertersOK || res.batteryOK || res.gridOK {
 		Info("collected: %.0f W current, %.0f Wh today", c.snap.CurrentPowerW, c.snap.EnergyTodayWh)
 	} else {
 		Warn("all sources failed; retaining last known values")
+	}
+}
+
+// collectBatteryAndGrid reads battery state of charge and grid state from the
+// local Envoy. A gateway without a battery system answers 404, which is normal
+// and yields nil values without a warning; other failures are logged.
+func (c *Collector) collectBatteryAndGrid(ctx context.Context) (soc, grid *float64) {
+	var sec *lib.EnsembleSecCtrl
+	var relay *lib.EnsembleRelay
+	var live *lib.LiveDataStatus
+	fetch := func(name string, err error) bool {
+		switch {
+		case err == nil:
+			return true
+		case errors.Is(err, lib.ErrUnsupportedFirmware):
+		default:
+			Warn("envoy %s error: %v", name, err)
+		}
+		return false
+	}
+	var err error
+	if sec, err = c.envoy.GetEnsembleSecCtrlCtx(ctx); !fetch("battery state", err) {
+		sec = nil
+	}
+	if relay, err = c.envoy.GetEnsembleRelayCtx(ctx); !fetch("grid relay", err) {
+		relay = nil
+	}
+	if live, err = c.envoy.GetLiveDataStatusCtx(ctx); !fetch("live data", err) {
+		live = nil
+	}
+	switch {
+	case sec != nil && sec.AggSOC != nil:
+		v := *sec.AggSOC
+		soc = &v
+	case live != nil && live.Meters.SOC != nil:
+		v := float64(*live.Meters.SOC)
+		soc = &v
+	}
+	switch lib.DeriveGridStatus(relay, live).State {
+	case lib.GridTied:
+		v := 1.0
+		grid = &v
+	case lib.Islanded:
+		v := 0.0
+		grid = &v
+	}
+	return soc, grid
+}
+
+func (c *Collector) pollCloud(ctx context.Context, res *collectResult, mu *sync.Mutex) {
+	summary, err := c.client.GetSystemSummaryCtx(ctx, c.cfg.SystemID)
+	if err != nil {
+		Warn("cloud summary error: %v", err)
+		return
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	res.cloudPower = float64(summary.CurrentPower)
+	res.energyToday = float64(summary.EnergyToday)
+	res.energyLifetime = float64(summary.EnergyLifetime)
+	res.cloudOK = true
+}
+
+func (c *Collector) pollEnvoyProduction(ctx context.Context, res *collectResult, mu *sync.Mutex) {
+	prod, err := c.envoy.GetEnvoyProductionCtx(ctx)
+	if err != nil {
+		Warn("envoy production error: %v", err)
+		return
+	}
+	var envoyPower, netPower float64
+	for _, p := range prod.Production {
+		if p.Type == "inverters" {
+			envoyPower = p.WNow
+		}
+	}
+	for _, cons := range prod.Consumption {
+		if cons.MeasurementType == "total-consumption" {
+			netPower = envoyPower - cons.WNow
+		}
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	res.envoyPower = envoyPower
+	res.netPower = netPower
+	res.envoyOK = true
+}
+
+func (c *Collector) pollInverters(ctx context.Context, res *collectResult, mu *sync.Mutex) {
+	readings, err := c.envoy.GetInverterReadingsCtx(ctx)
+	if err != nil {
+		Warn("inverter readings error: %v", err)
+		return
+	}
+	m := make(map[string]float64, len(readings))
+	for _, inv := range readings {
+		m[inv.SerialNumber] = float64(inv.LastReportWatts)
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	res.inverters = m
+	res.invertersOK = true
+}
+
+func (c *Collector) pollBatteryAndGrid(ctx context.Context, res *collectResult, mu *sync.Mutex) {
+	soc, grid := c.collectBatteryAndGrid(ctx)
+	mu.Lock()
+	defer mu.Unlock()
+	if soc != nil {
+		res.batterySOC, res.batteryOK = *soc, true
+	}
+	if grid != nil {
+		res.gridConnected, res.gridOK = *grid, true
 	}
 }

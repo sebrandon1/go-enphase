@@ -1,5 +1,7 @@
 package lib
 
+import "encoding/json"
+
 // System represents an Enphase solar system.
 type System struct {
 	SystemID    int    `json:"system_id"`
@@ -331,4 +333,158 @@ type eventsResponse struct {
 
 type eventTypesResponse struct {
 	EventTypes map[string][]EventType `json:"event_types"`
+}
+
+// EnsembleDevice is one battery, relay or other Ensemble device from
+// /ivp/ensemble/inventory. Fields that exist only on some firmware or device
+// types are pointers or omitted, and unknown fields are ignored.
+type EnsembleDevice struct {
+	SerialNum     string   `json:"serial_num"`
+	PartNum       string   `json:"part_num"`
+	DeviceStatus  []string `json:"device_status"`
+	LastRptDate   int64    `json:"last_rpt_date"`
+	AdminState    string   `json:"admin_state_str"`
+	Operating     *bool    `json:"operating"`
+	Communicating *bool    `json:"communicating"`
+	PercentFull   *int     `json:"percentFull"`
+	Temperature   *int     `json:"temperature"`
+	MaxCellTemp   *int     `json:"maxCellTemp"`
+	CapacityWh    *int     `json:"capacity"`
+}
+
+// EnsembleInventoryGroup is a device type (ENCHARGE, ENPOWER, ...) and its devices.
+type EnsembleInventoryGroup struct {
+	Type    string           `json:"type"`
+	Devices []EnsembleDevice `json:"devices"`
+}
+
+// EnsemblePowerDevice is one battery's instantaneous power from /ivp/ensemble/power.
+type EnsemblePowerDevice struct {
+	SerialNum        string `json:"serial_num"`
+	RealPowerMW      *int   `json:"real_power_mw"`
+	ApparentPowerMVA *int   `json:"apparent_power_mva"`
+	SOC              *int   `json:"soc"`
+}
+
+// EnsemblePower is the /ivp/ensemble/power response. Some firmware spells the
+// key "devices:" (with a colon); both are accepted.
+type EnsemblePower struct {
+	Devices []EnsemblePowerDevice
+}
+
+// UnmarshalJSON accepts "devices" and the "devices:" spelling.
+func (p *EnsemblePower) UnmarshalJSON(b []byte) error {
+	var raw map[string]json.RawMessage
+	if err := json.Unmarshal(b, &raw); err != nil {
+		return err
+	}
+	for _, key := range []string{"devices", "devices:"} {
+		if v, ok := raw[key]; ok {
+			return json.Unmarshal(v, &p.Devices)
+		}
+	}
+	return nil
+}
+
+// EnsembleSecCtrl is the /ivp/ensemble/secctrl response (aggregate state of charge and backup).
+type EnsembleSecCtrl struct {
+	Shutdown          bool     `json:"shutdown"`
+	ConfiguredBackup  *int     `json:"configured_backup_soc"`
+	AdjustedBackup    *int     `json:"adjusted_backup_soc"`
+	AggSOC            *float64 `json:"agg_soc"`
+	AggBackupEnergy   *float64 `json:"agg_backup_energy"`
+	EncAggAvailEnergy *float64 `json:"ENC_agg_avail_energy"`
+	EncMaxAvailable   *float64 `json:"Enc_max_available_capacity"`
+}
+
+// EnsembleRelay is the /ivp/ensemble/relay response (grid relay state).
+type EnsembleRelay struct {
+	MainsAdminState string `json:"mains_admin_state"`
+	MainsOperState  string `json:"mains_oper_state"`
+	GridMode        string `json:"Enchg_grid_mode"`
+}
+
+// LiveFlow is one live power flow from /ivp/livedata/status, in milliwatts and mVA.
+type LiveFlow struct {
+	AggPMW  float64 `json:"agg_p_mw"`
+	AggSMVA float64 `json:"agg_s_mva"`
+}
+
+// LiveDataMeters is the meters section of /ivp/livedata/status.
+type LiveDataMeters struct {
+	LastUpdate     int64    `json:"last_update"`
+	SOC            *int     `json:"soc"`
+	MainRelayState *int     `json:"main_relay_state"`
+	GenRelayState  *int     `json:"gen_relay_state"`
+	BackupBatMode  *int     `json:"backup_bat_mode"`
+	BackupSOC      *int     `json:"backup_soc"`
+	PV             LiveFlow `json:"pv"`
+	Storage        LiveFlow `json:"storage"`
+	Grid           LiveFlow `json:"grid"`
+	Load           LiveFlow `json:"load"`
+	Generator      LiveFlow `json:"generator"`
+}
+
+// LiveDataStatus is the /ivp/livedata/status response.
+type LiveDataStatus struct {
+	Meters LiveDataMeters `json:"meters"`
+}
+
+// StorageSettings are the battery settings inside the Envoy tariff
+// (/admin/lib/tariff). Only this section is read; the rest of the tariff is ignored.
+type StorageSettings struct {
+	Mode                 string  `json:"mode"`
+	OperationModeSubType string  `json:"operation_mode_sub_type"`
+	ReservedSOC          float64 `json:"reserved_soc"`
+	VeryLowSOC           float64 `json:"very_low_soc"`
+	ChargeFromGrid       bool    `json:"charge_from_grid"`
+}
+
+// EVCharger is an IQ EV charger from the cloud ev_charger/devices endpoint.
+type EVCharger struct {
+	ID           string `json:"id"`
+	SKU          string `json:"sku"`
+	Status       string `json:"status"`
+	SerialNumber string `json:"serial_number"`
+	Name         string `json:"name"`
+	Model        string `json:"model"`
+	PartNumber   string `json:"part_number"`
+	LastReportAt int64  `json:"last_report_at"`
+	Firmware     string `json:"firmware"`
+	Active       bool   `json:"active"`
+}
+
+// EVSession is one charging session. EnergyAdded is Wh, Duration and ChargeTime seconds.
+type EVSession struct {
+	StartTime   int64   `json:"start_time"`
+	EndTime     int64   `json:"end_time"`
+	Duration    int64   `json:"duration"`
+	EnergyAdded float64 `json:"energy_added"`
+	ChargeTime  int64   `json:"charge_time"`
+	MilesAdded  float64 `json:"miles_added"`
+	Cost        float64 `json:"cost"`
+}
+
+// EVScheduleWindow is one charging window; Days are 1-7 and times are "H:MM".
+type EVScheduleWindow struct {
+	Days          []int  `json:"days"`
+	StartTime     string `json:"start_time"`
+	EndTime       string `json:"end_time"`
+	ChargingLevel int    `json:"charging_level"`
+}
+
+// EVSchedule is a named schedule with its charging windows.
+type EVSchedule struct {
+	Type          string             `json:"type"`
+	IsActive      bool               `json:"is_active"`
+	ReminderFlag  bool               `json:"reminder_flag"`
+	ReminderTimer int                `json:"reminder_timer"`
+	Schedules     []EVScheduleWindow `json:"schedules"`
+}
+
+// EVLifetime is daily EV charging energy (Wh) from StartDate.
+type EVLifetime struct {
+	SystemID    int    `json:"system_id"`
+	StartDate   string `json:"start_date"`
+	Consumption []int  `json:"consumption"`
 }

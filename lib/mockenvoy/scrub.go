@@ -42,7 +42,7 @@ func (s *Scrubber) serial(v string) string {
 // isSerialKey reports whether a JSON key holds a serial number.
 func isSerialKey(k string) bool {
 	k = strings.ToLower(strings.NewReplacer("_", "", "-", "").Replace(k))
-	return k == "serialnumber" || k == "serial" || k == "sn"
+	return k == "serialnumber" || k == "serial" || k == "sn" || k == "serialnum"
 }
 
 // isSecretKey reports whether a JSON key holds a token or credential.
