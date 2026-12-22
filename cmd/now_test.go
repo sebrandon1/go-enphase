@@ -13,14 +13,14 @@ import (
 )
 
 var nowRoutes = routes{
-	"/api/v4/systems/123/latest_telemetry": `{"system_id":123,"devices":{"meters":[{"id":1,"name":"Production","channels":[{"channel_id":1,"power":2500.5}]}]}}`,
+	"/api/v4/systems/123/latest_telemetry": `{"system_id":123,"devices":{"meters":[{"id":1,"name":"Production","channel":1,"power":2500}]}}`,
 }
 
 func TestNowCommand(t *testing.T) {
 	t.Run("text", func(t *testing.T) {
 		useCloud(t, nowRoutes, http.StatusOK)
 		out, err := runCmd(t, nowCmd)
-		if err != nil || !strings.Contains(out, "2500.5 W") {
+		if err != nil || !strings.Contains(out, "2500.0 W") {
 			t.Errorf("out=%q err=%v", out, err)
 		}
 	})

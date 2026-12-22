@@ -269,17 +269,15 @@ type LatestTelemetry struct {
 	Devices  map[string][]TelemetryDevice `json:"devices"`
 }
 
-// TelemetryDevice is one device's latest reading.
+// TelemetryDevice is one device's latest reading, as the v4 latest_telemetry
+// endpoint reports it. Channel applies to meters; SerialNumber to EVSE and heat
+// pump devices; OperationalMode to batteries, EVSEs and heat pumps.
 type TelemetryDevice struct {
-	ID           int                `json:"id"`
-	Name         string             `json:"name"`
-	LastReportAt int64              `json:"last_report_at"`
-	Channels     []TelemetryChannel `json:"channels"`
-}
-
-// TelemetryChannel is one measurement channel of a device. Power is in watts.
-type TelemetryChannel struct {
-	ChannelID    int     `json:"channel_id"`
-	LastReportAt int64   `json:"last_report_at"`
-	Power        float64 `json:"power"`
+	ID              int     `json:"id"`
+	SerialNumber    string  `json:"serial_number"`
+	Name            string  `json:"name"`
+	Channel         int     `json:"channel"`
+	LastReportAt    int64   `json:"last_report_at"`
+	Power           float64 `json:"power"`
+	OperationalMode string  `json:"operational_mode"`
 }
