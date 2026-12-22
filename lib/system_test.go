@@ -393,16 +393,16 @@ func TestGetLatestTelemetryInvalidSystemID(t *testing.T) {
 
 func TestFormatLatestTelemetry(t *testing.T) {
 	lt := &LatestTelemetry{SystemID: 9, Devices: map[string][]TelemetryDevice{
-		"meters":   {{ID: 1, Name: "Production", Channels: []TelemetryChannel{{ChannelID: 1, Power: 1500.5, LastReportAt: 1700000000}}}},
-		"encharge": {{ID: 2}},
+		"meters":    {{ID: 1, Name: "Production", Power: 1500, LastReportAt: 1700000000}},
+		"encharges": {{ID: 2, Power: -300, OperationalMode: "Charging"}},
 	}}
 	out := FormatLatestTelemetry(lt)
-	for _, want := range []string{"(9)", "Production", "1500.5 W", "#2", "(no channels)"} {
+	for _, want := range []string{"(9)", "Production", "1500.0 W", "#2", "-300.0 W", "Charging"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("output missing %q:\n%s", want, out)
 		}
 	}
-	if strings.Index(out, "encharge") > strings.Index(out, "meters") {
+	if strings.Index(out, "encharges") > strings.Index(out, "meters") {
 		t.Error("groups should be sorted alphabetically")
 	}
 	if !strings.Contains(FormatLatestTelemetry(&LatestTelemetry{}), "No telemetry") {

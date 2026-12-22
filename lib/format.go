@@ -361,16 +361,14 @@ func FormatLatestTelemetry(t *LatestTelemetry) string {
 			if name == "" {
 				name = fmt.Sprintf("#%d", d.ID)
 			}
-			if len(d.Channels) == 0 {
-				fmt.Fprintf(&b, "    %-20s (no channels)\n", name)
+			fmt.Fprintf(&b, "    %-20s %9.1f W", name, d.Power)
+			if d.OperationalMode != "" {
+				fmt.Fprintf(&b, "  %s", d.OperationalMode)
 			}
-			for _, ch := range d.Channels {
-				fmt.Fprintf(&b, "    %-20s ch %d  %9.1f W", name, ch.ChannelID, ch.Power)
-				if ch.LastReportAt > 0 {
-					fmt.Fprintf(&b, "  %s", time.Unix(ch.LastReportAt, 0).Format(tsLayout))
-				}
-				b.WriteString("\n")
+			if d.LastReportAt > 0 {
+				fmt.Fprintf(&b, "  %s", time.Unix(d.LastReportAt, 0).Format(tsLayout))
 			}
+			b.WriteString("\n")
 		}
 	}
 	return b.String()

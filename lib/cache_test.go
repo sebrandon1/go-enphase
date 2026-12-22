@@ -9,7 +9,7 @@ import (
 	"time"
 )
 
-const telemetryBody = `{"system_id":1,"devices":{"meters":[{"id":7,"name":"Production","channels":[{"channel_id":1,"power":1500.5,"last_report_at":1700000000}]}]}}`
+const telemetryBody = `{"system_id":1,"devices":{"meters":[{"id":7,"name":"Production","channel":1,"power":1500,"last_report_at":1700000000}]}}`
 
 func cloudServer(t *testing.T, hits *atomic.Int32) {
 	t.Helper()
@@ -34,7 +34,7 @@ func TestLatestTelemetryCacheHitAndMiss(t *testing.T) {
 
 	for i := 0; i < 3; i++ {
 		got, err := c.GetLatestTelemetry("1")
-		if err != nil || got.Devices["meters"][0].Channels[0].Power != 1500.5 {
+		if err != nil || got.Devices["meters"][0].Power != 1500 {
 			t.Fatalf("call %d: %v %+v", i, err, got)
 		}
 	}
