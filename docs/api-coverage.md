@@ -28,6 +28,9 @@ modeled from the Enphase v4 docs and tolerates unknown fields; verify against a 
 | `GET /ivp/meters/readings` | `GetMeterReadings[Ctx]()` |
 | `GET /stream/meter` (SSE) | `StreamMeter(ctx, handler)` |
 
+- `/info` (unauthenticated XML): `GetEnvoyInfo[Ctx]()`, `ParseEnvoyInfo` (serial, firmware, metered, gateway clock)
+- Discovery and probing: `Discover()`, `ScanHosts()`, `Client.Probe()` (see `envoy discover` / `envoy probe`)
+
 ## Authentication
 
 | Flow | Method |

@@ -90,6 +90,7 @@ enphase
     status               # Show token status (no secrets displayed)
     refresh              # Refresh access token (--save to persist)
     envoy-token          # Get Envoy JWT via Enlighten login
+    login                # Browser OAuth login with loopback callback; saves tokens
   envoy
     status               # Get local Envoy production and consumption
     sensors              # Get local Envoy sensor readings
@@ -97,6 +98,8 @@ enphase
     meters               # Get meter configuration
     meter-readings       # Get latest meter readings
     stream               # Stream live meter events (SSE, Ctrl+C to stop)
+    discover             # Find Envoys on the LAN (mDNS + local /24 scan), --save to config
+    probe                # Which endpoints this firmware supports
     record               # Capture scrubbed fixtures from a real Envoy (--out DIR)
   report
     today                # Today's production snapshot
@@ -109,6 +112,7 @@ enphase
   now                    # Latest telemetry in one cloud call (cached 60s)
   sync                   # Backfill daily history into the local SQLite store
   store                  # stats | vacuum for the local store
+  doctor                 # Diagnose config, tokens, Envoy reachability (exit 1 on FAIL)
   mock                   # Serve a fake Envoy (--port, --firmware, --stream-interval)
   version                # Print version
 ```

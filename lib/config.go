@@ -98,3 +98,17 @@ func (c *Config) SaveTokens(accessToken, refreshToken string) error {
 		"ENPHASE_REFRESH_TOKEN": refreshToken,
 	})
 }
+
+// SaveEnvoy writes the Envoy IP and serial to the config file, preserving all
+// other lines. Unlike SaveTokens it creates the file if it does not exist.
+func (c *Config) SaveEnvoy(ip, serial string) error {
+	path := c.Path
+	if path == "" {
+		path = DefaultConfigPath()
+	}
+	updates := map[string]string{"ENPHASE_ENVOY_IP": ip}
+	if serial != "" {
+		updates["ENPHASE_ENVOY_SERIAL"] = serial
+	}
+	return confkit.UpdateKV(path, updates)
+}
