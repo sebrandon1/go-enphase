@@ -82,3 +82,20 @@ func runCmd(t *testing.T, c *cobra.Command) (string, error) {
 	_, _ = io.Copy(&buf, r)
 	return buf.String(), runErr
 }
+
+// captureStdout runs fn and returns everything it wrote to stdout.
+func captureStdout(t *testing.T, fn func()) string {
+	t.Helper()
+	old := os.Stdout
+	r, w, err := os.Pipe()
+	if err != nil {
+		t.Fatalf("pipe: %v", err)
+	}
+	os.Stdout = w
+	fn()
+	w.Close()
+	os.Stdout = old
+	var buf bytes.Buffer
+	_, _ = io.Copy(&buf, r)
+	return buf.String()
+}

@@ -75,6 +75,19 @@ attempted.
 err := client.EnsureEnvoyToken(ctx, "user@example.com", "password", "SERIAL123")
 ```
 
+## Quota, cache and dry run
+
+```go
+q := lib.NewQuotaTracker("/path/quota.json", 1000) // counts calls across runs
+client, _ := lib.NewClientWithOptions(key, token,
+    lib.WithQuotaTracker(q),                                  // ErrQuotaExceeded at 100%
+    lib.WithCache("/path/cache", lib.DefaultTelemetryCacheTTL), // latest_telemetry only
+)
+var rle *lib.RateLimitError // HTTP 409; errors.As to read Period and RetryAfter
+```
+
+`lib.WithDryRun(&lib.DryRun{})` records endpoints and sends nothing.
+
 ## Testing without hardware
 
 `lib/mockenvoy` and `lib/mockcloud` are fixture-driven fakes. They do not import `lib`, so

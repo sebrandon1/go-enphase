@@ -10,6 +10,7 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -46,6 +47,25 @@ func WithLogger(l *slog.Logger) ClientOption {
 	return func(c *Client) {
 		c.logger = l
 	}
+}
+
+// WithQuotaTracker makes the client count every cloud request against q and
+// refuse to send once the monthly quota is exhausted.
+func WithQuotaTracker(q *QuotaTracker) ClientOption {
+	return func(c *Client) { c.quota = q }
+}
+
+// WithCache caches latest_telemetry responses on disk under dir for ttl.
+// Other endpoints are never cached.
+func WithCache(dir string, ttl time.Duration) ClientOption {
+	return func(c *Client) {
+		c.cache = &responseCache{dir: dir, ttl: ttl, markers: []string{"/latest_telemetry"}, now: time.Now}
+	}
+}
+
+// WithDryRun makes cloud requests record their endpoint in d instead of being sent.
+func WithDryRun(d *DryRun) ClientOption {
+	return func(c *Client) { c.dryRun = d }
 }
 
 // httpStatusError is the user-facing error for an HTTP failure status. It keeps
@@ -116,7 +136,11 @@ type Client struct {
 	// the new access and refresh tokens, allowing callers to persist them.
 	OnTokenRefresh func(accessToken, refreshToken string)
 
-	logger           *slog.Logger
+	quota  *QuotaTracker
+	cache  *responseCache
+	dryRun *DryRun
+	logger *slog.Logger
+
 	envoyTokenExpiry time.Time
 	envoyTokenMu     sync.Mutex
 	refreshMu        sync.Mutex
@@ -291,6 +315,52 @@ func (c *Client) envoyGetBytesCtx(ctx context.Context, url string) ([]byte, erro
 }
 
 func (c *Client) cloudGetWithParamsCtx(ctx context.Context, url string, params map[string]string, v any) error {
+	if c.dryRun != nil {
+		c.dryRun.record(url)
+		return nil
+	}
+
+	cacheable := c.cache != nil && c.cache.applies(url)
+	var cacheKey string
+	if cacheable {
+		cacheKey = cacheKeyFor(url, params)
+		if body, ok := c.cache.get(cacheKey); ok {
+			return httpx.DecodeJSON(bytes.NewReader(body), v)
+		}
+	}
+	if c.quota != nil {
+		if err := c.quota.Reserve(); err != nil {
+			return err
+		}
+	}
+
+	resp, err := c.sendCloudGet(ctx, url, params)
+	if err != nil {
+		return err
+	}
+	defer drainAndClose(resp.Body)
+
+	if resp.StatusCode != http.StatusOK {
+		body := []byte(httpx.ReadErrorBody(resp.Body, httpx.DefaultMaxErrorBodyBytes))
+		if resp.StatusCode == http.StatusConflict {
+			return parseRateLimit(body, time.Now())
+		}
+		return friendlyHTTPError(resp.StatusCode, body)
+	}
+	if !cacheable {
+		return httpx.DecodeJSON(resp.Body, v)
+	}
+	body, err := io.ReadAll(io.LimitReader(resp.Body, maxRawBodyBytes))
+	if err != nil {
+		return err
+	}
+	c.cache.put(cacheKey, body)
+	return httpx.DecodeJSON(bytes.NewReader(body), v)
+}
+
+// sendCloudGet issues the authenticated GET, refreshing the access token and
+// retrying once on a 401. The caller must close the returned body.
+func (c *Client) sendCloudGet(ctx context.Context, url string, params map[string]string) (*http.Response, error) {
 	buildReq := func() (*http.Request, error) {
 		req, err := httpx.NewRequest(ctx, http.MethodGet, url)
 		if err != nil {
@@ -304,35 +374,42 @@ func (c *Client) cloudGetWithParamsCtx(ctx context.Context, url string, params m
 	oldToken := c.AccessToken
 	req, err := buildReq()
 	if err != nil {
-		return err
+		return nil, err
 	}
 	resp, err := c.doGet(ctx, req)
 	if err != nil {
-		return err
+		return nil, err
 	}
 
 	if resp.StatusCode == http.StatusUnauthorized && c.tryRefreshToken(oldToken) {
 		drainAndClose(resp.Body)
-		req, err = buildReq()
-		if err != nil {
-			return err
+		if req, err = buildReq(); err != nil {
+			return nil, err
 		}
-		resp, err = c.doGet(ctx, req)
-		if err != nil {
-			return err
+		if resp, err = c.doGet(ctx, req); err != nil {
+			return nil, err
 		}
 	}
-
-	defer drainAndClose(resp.Body)
 
 	if c.logger != nil {
 		c.logger.Debug("http request", "method", req.Method, "url", req.URL.String(), "status", resp.StatusCode)
 	}
+	return resp, nil
+}
 
-	if resp.StatusCode != http.StatusOK {
-		return friendlyHTTPError(resp.StatusCode, []byte(httpx.ReadErrorBody(resp.Body, httpx.DefaultMaxErrorBodyBytes)))
+// cacheKeyFor builds a stable key from a URL and its query parameters.
+func cacheKeyFor(url string, params map[string]string) string {
+	keys := make([]string, 0, len(params))
+	for k := range params {
+		keys = append(keys, k)
 	}
-	return httpx.DecodeJSON(resp.Body, v)
+	sort.Strings(keys)
+	var b strings.Builder
+	b.WriteString(url)
+	for _, k := range keys {
+		b.WriteString("&" + k + "=" + params[k])
+	}
+	return b.String()
 }
 
 func (c *Client) postFormWithAuthCtx(ctx context.Context, url, formData, username, password string, v any) error {

@@ -2,6 +2,7 @@ package lib
 
 import (
 	"fmt"
+	"sort"
 	"strings"
 	"time"
 )
@@ -337,4 +338,40 @@ func FormatStreamMeterEvent(e *StreamMeterEvent) string {
 	ts := time.Unix(e.Timestamp, 0).Format(tsLayout)
 	return fmt.Sprintf("%s  eid=%-12d  act=%8.1f W  app=%8.1f VA  react=%8.1f var  %6.1f V  %7.3f A  pf=%5.2f  %5.2f Hz",
 		ts, e.EID, e.ActPower, e.ApprntPwr, e.ReactPwr, e.RmsVoltage, e.RmsCurrent, e.PwrFactor, e.Frequency)
+}
+
+// FormatLatestTelemetry formats the latest telemetry readings, one line per
+// channel, grouped by device type with groups in alphabetical order.
+func FormatLatestTelemetry(t *LatestTelemetry) string {
+	var b strings.Builder
+	fmt.Fprintf(&b, "=== Latest Telemetry (%d) ===\n", t.SystemID)
+	if len(t.Devices) == 0 {
+		b.WriteString("\n  No telemetry reported.\n")
+		return b.String()
+	}
+	groups := make([]string, 0, len(t.Devices))
+	for g := range t.Devices {
+		groups = append(groups, g)
+	}
+	sort.Strings(groups)
+	for _, g := range groups {
+		fmt.Fprintf(&b, "\n  %s\n", g)
+		for _, d := range t.Devices[g] {
+			name := d.Name
+			if name == "" {
+				name = fmt.Sprintf("#%d", d.ID)
+			}
+			if len(d.Channels) == 0 {
+				fmt.Fprintf(&b, "    %-20s (no channels)\n", name)
+			}
+			for _, ch := range d.Channels {
+				fmt.Fprintf(&b, "    %-20s ch %d  %9.1f W", name, ch.ChannelID, ch.Power)
+				if ch.LastReportAt > 0 {
+					fmt.Fprintf(&b, "  %s", time.Unix(ch.LastReportAt, 0).Format(tsLayout))
+				}
+				b.WriteString("\n")
+			}
+		}
+	}
+	return b.String()
 }

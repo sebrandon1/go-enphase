@@ -3,6 +3,7 @@ package lib
 import (
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 )
 
@@ -333,5 +334,78 @@ func TestListDevicesConnectionRefused(t *testing.T) {
 	_, err := client.ListDevices("123")
 	if err == nil {
 		t.Error("Expected error for connection refused, got nil")
+	}
+}
+
+func TestGetLatestTelemetry(t *testing.T) {
+	tests := []struct {
+		name    string
+		body    string
+		status  int
+		wantErr bool
+		check   func(*testing.T, *LatestTelemetry)
+	}{
+		{"ok", telemetryBody, http.StatusOK, false, func(t *testing.T, lt *LatestTelemetry) {
+			if lt.SystemID != 1 || len(lt.Devices["meters"]) != 1 {
+				t.Errorf("unexpected: %+v", lt)
+			}
+		}},
+		{"unknown fields tolerated", `{"system_id":2,"future":{"x":1},"devices":{"new_kind":[{"id":1,"extra":true}]}}`, http.StatusOK, false, func(t *testing.T, lt *LatestTelemetry) {
+			if len(lt.Devices["new_kind"]) != 1 {
+				t.Errorf("unexpected: %+v", lt)
+			}
+		}},
+		{"no devices", `{"system_id":3}`, http.StatusOK, false, nil},
+		{"server error", `{}`, http.StatusBadRequest, true, nil},
+		{"bad json", `{`, http.StatusOK, true, nil},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if r.URL.Path != "/api/v4/systems/1/latest_telemetry" {
+					t.Errorf("path = %s", r.URL.Path)
+				}
+				w.WriteHeader(tt.status)
+				_, _ = w.Write([]byte(tt.body))
+			}))
+			defer srv.Close()
+			orig := CloudBaseURL
+			CloudBaseURL = srv.URL
+			defer func() { CloudBaseURL = orig }()
+			c, _ := NewClient("k", "t")
+			got, err := c.GetLatestTelemetry("1")
+			if (err != nil) != tt.wantErr {
+				t.Fatalf("err = %v, wantErr %v", err, tt.wantErr)
+			}
+			if tt.check != nil {
+				tt.check(t, got)
+			}
+		})
+	}
+}
+
+func TestGetLatestTelemetryInvalidSystemID(t *testing.T) {
+	c, _ := NewClient("k", "t")
+	if _, err := c.GetLatestTelemetry("../x"); err == nil {
+		t.Error("expected validation error")
+	}
+}
+
+func TestFormatLatestTelemetry(t *testing.T) {
+	lt := &LatestTelemetry{SystemID: 9, Devices: map[string][]TelemetryDevice{
+		"meters":   {{ID: 1, Name: "Production", Channels: []TelemetryChannel{{ChannelID: 1, Power: 1500.5, LastReportAt: 1700000000}}}},
+		"encharge": {{ID: 2}},
+	}}
+	out := FormatLatestTelemetry(lt)
+	for _, want := range []string{"(9)", "Production", "1500.5 W", "#2", "(no channels)"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("output missing %q:\n%s", want, out)
+		}
+	}
+	if strings.Index(out, "encharge") > strings.Index(out, "meters") {
+		t.Error("groups should be sorted alphabetically")
+	}
+	if !strings.Contains(FormatLatestTelemetry(&LatestTelemetry{}), "No telemetry") {
+		t.Error("empty telemetry should say so")
 	}
 }

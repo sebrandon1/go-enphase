@@ -72,3 +72,24 @@ func (c *Client) ListDevicesCtx(ctx context.Context, systemID string) ([]Device,
 	}
 	return result.all(), nil
 }
+
+// GetLatestTelemetry returns the latest telemetry reading for a system with a
+// single API call.
+func (c *Client) GetLatestTelemetry(systemID string) (*LatestTelemetry, error) {
+	return c.GetLatestTelemetryCtx(context.Background(), systemID)
+}
+
+// GetLatestTelemetryCtx returns the latest telemetry reading for a system,
+// respecting the provided context.
+func (c *Client) GetLatestTelemetryCtx(ctx context.Context, systemID string) (*LatestTelemetry, error) {
+	if err := validateSystemID(systemID); err != nil {
+		return nil, err
+	}
+
+	var telemetry LatestTelemetry
+	err := c.cloudGetCtx(ctx, CloudBaseURL+"/api/v4/systems/"+systemID+"/latest_telemetry", &telemetry)
+	if err != nil {
+		return nil, err
+	}
+	return &telemetry, nil
+}

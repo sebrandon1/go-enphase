@@ -28,6 +28,7 @@ var endpoints = map[string]string{
 	systemPrefix + "/consumption_lifetime":      "consumption_lifetime.json",
 	systemPrefix + "/battery_lifetime":          "battery_lifetime.json",
 	systemPrefix + "/production_meter_readings": "production_meter_readings.json",
+	systemPrefix + "/latest_telemetry":          "latest_telemetry.json",
 }
 
 // Server is a fake Enphase cloud API.

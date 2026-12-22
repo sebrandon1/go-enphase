@@ -13,6 +13,9 @@
 | `GET /api/v4/systems/{id}/consumption_lifetime` | `GetConsumptionLifetime[Ctx]()` |
 | `GET /api/v4/systems/{id}/battery_lifetime` | `GetBatteryStatus[Ctx]()` |
 
+Also: `latest_telemetry` (`GetLatestTelemetry[Ctx]`, `enphase now`). The response shape is
+modeled from the Enphase v4 docs and tolerates unknown fields; verify against a live system.
+
 ## Local Envoy
 
 | Endpoint | Method |

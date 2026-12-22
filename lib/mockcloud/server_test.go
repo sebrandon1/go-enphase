@@ -49,6 +49,9 @@ func TestEveryEndpointDecodesIntoLibStructs(t *testing.T) {
 	if e, err := c.GetConsumptionLifetime(id, "2023-11-01", "2023-11-07"); err != nil || len(e.Consumption) != 7 {
 		t.Errorf("GetConsumptionLifetime: %v, %v", e, err)
 	}
+	if lt, err := c.GetLatestTelemetry(id); err != nil || len(lt.Devices["meters"]) != 2 {
+		t.Errorf("GetLatestTelemetry: %v, %v", lt, err)
+	}
 	if _, err := c.GetBatteryStatus(id); err != nil {
 		t.Errorf("GetBatteryStatus: %v", err)
 	}

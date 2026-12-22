@@ -31,7 +31,11 @@ var (
 	loadedConfig        *lib.Config
 	configLoadAttempted bool
 
-	verbose bool
+	verbose     bool
+	dryRun      bool
+	noCache     bool
+	ignoreQuota bool
+	dryRunRec   *lib.DryRun
 
 	cloudClient *lib.Client
 	localClient *lib.Client
@@ -44,6 +48,7 @@ var rootCmd = &cobra.Command{
 	SilenceUsage:  true,
 	PersistentPreRun: func(cmd *cobra.Command, args []string) {
 		loadConfigIfAvailable()
+		startDryRun()
 	},
 }
 
@@ -77,6 +82,9 @@ func init() {
 	rootCmd.PersistentFlags().StringVar(&configFile, "config", "", "Config file path (default: ~/.enphase/config)")
 	rootCmd.PersistentFlags().StringVarP(&outputFormat, "output", "o", "text", "Output format: text or json")
 	rootCmd.PersistentFlags().BoolVar(&verbose, "verbose", false, "Log HTTP requests to stderr")
+	rootCmd.PersistentFlags().BoolVar(&dryRun, "dry-run", false, "Print the cloud API calls a command would make, without making them")
+	rootCmd.PersistentFlags().BoolVar(&noCache, "no-cache", false, "Bypass the on-disk response cache")
+	rootCmd.PersistentFlags().BoolVar(&ignoreQuota, "ignore-quota", false, "Keep calling the cloud API after the monthly quota is used up")
 
 	rootCmd.AddCommand(getCmd)
 	rootCmd.AddCommand(authCmd)
@@ -130,6 +138,7 @@ func getCloudClient() (*lib.Client, error) {
 	if verbose {
 		lib.WithLogger(slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: slog.LevelDebug})))(client)
 	}
+	applyCloudOptions(client)
 	cloudClient = client
 	return client, nil
 }
@@ -243,5 +252,6 @@ func applyEnvFallbacks() {
 
 // Execute executes the root command.
 func Execute() error {
-	return cobrautil.Execute(rootCmd)
+	err := cobrautil.Execute(rootCmd)
+	return finishDryRun(os.Stderr, err)
 }

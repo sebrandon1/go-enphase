@@ -259,3 +259,27 @@ type StreamMeterEvent struct {
 	PwrFactor  float64 `json:"pwrFactor"`
 	Frequency  float64 `json:"frequency"`
 }
+
+// LatestTelemetry is the response of the cloud latest_telemetry endpoint: the
+// most recent reading of each device group (for example "meters",
+// "encharges"). The exact device groups depend on the system and plan, so
+// unknown groups and fields are tolerated.
+type LatestTelemetry struct {
+	SystemID int                          `json:"system_id"`
+	Devices  map[string][]TelemetryDevice `json:"devices"`
+}
+
+// TelemetryDevice is one device's latest reading.
+type TelemetryDevice struct {
+	ID           int                `json:"id"`
+	Name         string             `json:"name"`
+	LastReportAt int64              `json:"last_report_at"`
+	Channels     []TelemetryChannel `json:"channels"`
+}
+
+// TelemetryChannel is one measurement channel of a device. Power is in watts.
+type TelemetryChannel struct {
+	ChannelID    int     `json:"channel_id"`
+	LastReportAt int64   `json:"last_report_at"`
+	Power        float64 `json:"power"`
+}
