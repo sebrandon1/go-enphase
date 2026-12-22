@@ -301,3 +301,11 @@ Prices a month with and without solar under a tariff file (net metering, net bil
 tiers, seasonal periods) and reports self-sufficiency and payback progress. See
 [tariffs.md](tariffs.md) for the file format and assumptions.
 
+## Expected output
+
+```bash
+go-enphase report performance --lat 40.71 --lon -74.01 --kw-peak 8.4
+```
+
+Compares production with weather-based expected output and flags underperforming days. See
+[performance.md](performance.md) for site settings, the formula, privacy and caching.

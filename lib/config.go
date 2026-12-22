@@ -26,6 +26,9 @@ type Config struct {
 	EnvoySerial  string
 	Timezone     string
 
+	// Site description for expected-output comparisons (report performance).
+	SiteLat, SiteLon, SiteKWPeak, SiteTilt, SiteAzimuth, SiteLoss string
+
 	// Notification destinations for `watch`. URLs may embed secrets, so they
 	// are config/env only, never flags.
 	NotifyWebhookURL string
@@ -83,6 +86,12 @@ func LoadConfig(path string) (*Config, error) {
 		EnvoyToken:   envoyToken,
 		EnvoySerial:  envoySerial,
 		Timezone:     vars["ENPHASE_TIMEZONE"],
+		SiteLat:      vars["ENPHASE_SITE_LAT"],
+		SiteLon:      vars["ENPHASE_SITE_LON"],
+		SiteKWPeak:   vars["ENPHASE_SITE_KW_PEAK"],
+		SiteTilt:     vars["ENPHASE_SITE_TILT"],
+		SiteAzimuth:  vars["ENPHASE_SITE_AZIMUTH"],
+		SiteLoss:     vars["ENPHASE_SITE_LOSS"],
 
 		NotifyWebhookURL: vars["ENPHASE_NOTIFY_WEBHOOK_URL"],
 		NotifyNtfyURL:    vars["ENPHASE_NOTIFY_NTFY_URL"],
