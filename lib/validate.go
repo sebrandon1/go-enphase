@@ -11,3 +11,17 @@ func validateSystemID(id string) error {
 	}
 	return nil
 }
+
+// validateSerial rejects serial numbers that could alter a URL path.
+func validateSerial(s string) error {
+	if s == "" || len(s) > 64 {
+		return fmt.Errorf("invalid serial number %q", s)
+	}
+	for _, r := range s {
+		ok := r >= '0' && r <= '9' || r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r == '-' || r == '_'
+		if !ok {
+			return fmt.Errorf("invalid serial number %q: only letters, digits, - and _ are allowed", s)
+		}
+	}
+	return nil
+}

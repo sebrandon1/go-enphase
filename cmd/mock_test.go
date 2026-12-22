@@ -127,8 +127,10 @@ func TestEnvoyRecordSkipsMissingEndpointsAndFailsWhenNothingRecorded(t *testing.
 	if err != nil {
 		t.Fatal(err)
 	}
-	if want := len(mockenvoy.Endpoints()) - 2; n != want {
-		t.Errorf("wrote %d, want %d (meter endpoints 404)", n, want)
+	// Older firmware serves only info, production, sensors, api_production and
+	// inverters; the meter and ensemble endpoints 404 and are skipped.
+	if want := 5; n != want {
+		t.Errorf("wrote %d, want %d (meter and ensemble endpoints 404)", n, want)
 	}
 
 	// An unauthorized client can still read /info only.

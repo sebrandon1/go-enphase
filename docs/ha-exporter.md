@@ -46,8 +46,12 @@ go build .
 | `enphase_energy_lifetime_wh` | counter | Lifetime energy (Wh) |
 | `enphase_net_power_watts` | gauge | Net power: production - consumption (W) |
 | `enphase_inverter_watts{serial="..."}` | gauge | Per-inverter production (W) |
+| `enphase_battery_soc_percent` | gauge | Aggregate battery state of charge (%); exported only when the Envoy reports a battery |
+| `enphase_grid_connected` | gauge | 1 when grid-tied, 0 when islanded; exported only when known |
 
 The endpoint is served with the official `prometheus/client_golang` library, so it also exposes standard Go runtime (`go_*`) and process (`process_*`) metrics and negotiates the scrape content type.
+
+Battery and grid metrics come from the local Envoy (`/ivp/ensemble/secctrl`, `/ivp/ensemble/relay`, `/ivp/livedata/status`) and need `envoy_ip` to be set. On a system without a battery they are simply absent rather than zero. MQTT publishes `battery_soc_percent` (a Home Assistant `battery` sensor) and `grid_connected` in the state payload the same way.
 
 ## Home Assistant integration
 

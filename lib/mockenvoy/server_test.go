@@ -226,7 +226,7 @@ func TestParseFirmware(t *testing.T) {
 
 func TestEndpointsReturnsCopy(t *testing.T) {
 	e := mockenvoy.Endpoints()
-	if len(e) != 7 || e["/info"] != "info.xml" {
+	if len(e) != 12 || e["/info"] != "info.xml" || e["/admin/lib/tariff"] != "" {
 		t.Fatalf("unexpected endpoints: %v", e)
 	}
 	delete(e, "/info")

@@ -461,3 +461,178 @@ func FormatEvents(title string, events []Event, types map[int]EventType) string 
 	}
 	return b.String()
 }
+
+func pctOrDash(p *int) string {
+	if p == nil {
+		return "-"
+	}
+	return fmt.Sprintf("%d%%", *p)
+}
+
+func boolOrDash(b *bool) string {
+	switch {
+	case b == nil:
+		return "-"
+	case *b:
+		return "yes"
+	}
+	return "no"
+}
+
+// FormatBattery formats the Ensemble inventory with per-battery power and the
+// aggregate state. power and sec may be nil when those endpoints are unavailable.
+func FormatBattery(inv []EnsembleInventoryGroup, power *EnsemblePower, sec *EnsembleSecCtrl) string {
+	var b strings.Builder
+	b.WriteString("=== Battery ===\n")
+	watts := map[string]int{}
+	if power != nil {
+		for _, d := range power.Devices {
+			if d.RealPowerMW != nil {
+				watts[d.SerialNum] = *d.RealPowerMW / 1000
+			}
+		}
+	}
+	count := 0
+	for _, g := range inv {
+		if len(g.Devices) == 0 {
+			continue
+		}
+		fmt.Fprintf(&b, "\n  %s\n", g.Type)
+		for _, d := range g.Devices {
+			count++
+			fmt.Fprintf(&b, "    %-14s %-18s charge %-4s comm %-3s operating %-3s", d.SerialNum, d.AdminState, pctOrDash(d.PercentFull), boolOrDash(d.Communicating), boolOrDash(d.Operating))
+			if w, ok := watts[d.SerialNum]; ok {
+				fmt.Fprintf(&b, "  %6d W", w)
+			}
+			b.WriteString("\n")
+		}
+	}
+	if count == 0 {
+		b.WriteString("\n  No batteries installed.\n")
+	}
+	if sec != nil {
+		b.WriteString("\n  Aggregate\n")
+		if sec.AggSOC != nil {
+			fmt.Fprintf(&b, "    State of charge   %.0f%%\n", *sec.AggSOC)
+		}
+		if sec.ConfiguredBackup != nil {
+			fmt.Fprintf(&b, "    Backup reserve    %d%%\n", *sec.ConfiguredBackup)
+		}
+		if sec.EncAggAvailEnergy != nil {
+			fmt.Fprintf(&b, "    Available energy  %.0f Wh\n", *sec.EncAggAvailEnergy)
+		}
+		fmt.Fprintf(&b, "    Shutdown          %t\n", sec.Shutdown)
+	}
+	return b.String()
+}
+
+// mw converts milliwatts to watts.
+func mw(v float64) float64 { return v / 1000 }
+
+// FormatGrid formats grid connection state, relay state, live flows and storage settings.
+// Any argument except status may be nil.
+func FormatGrid(status GridStatus, relay *EnsembleRelay, live *LiveDataStatus, settings *StorageSettings) string {
+	var b strings.Builder
+	b.WriteString("=== Grid ===\n\n")
+	fmt.Fprintf(&b, "  Connection:   %s", status.State)
+	if status.Source != "" {
+		fmt.Fprintf(&b, "  (from %s)", status.Source)
+	}
+	b.WriteString("\n")
+	if relay != nil {
+		fmt.Fprintf(&b, "  Mains relay:  admin %s, oper %s\n", dashIfEmpty(relay.MainsAdminState), dashIfEmpty(relay.MainsOperState))
+		if relay.GridMode != "" {
+			fmt.Fprintf(&b, "  Grid mode:    %s\n", relay.GridMode)
+		}
+	}
+	if live != nil {
+		m := live.Meters
+		b.WriteString("\n  Live flows\n")
+		fmt.Fprintf(&b, "    Solar     %9.0f W\n    Grid      %9.0f W\n    Load      %9.0f W\n    Storage   %9.0f W\n", mw(m.PV.AggPMW), mw(m.Grid.AggPMW), mw(m.Load.AggPMW), mw(m.Storage.AggPMW))
+		if m.SOC != nil {
+			fmt.Fprintf(&b, "    Battery state of charge  %d%%\n", *m.SOC)
+		}
+	}
+	if settings != nil {
+		b.WriteString("\n  Storage settings\n")
+		fmt.Fprintf(&b, "    Mode              %s\n    Reserved charge   %.0f%%\n    Charge from grid  %t\n", dashIfEmpty(settings.Mode), settings.ReservedSOC, settings.ChargeFromGrid)
+	}
+	return b.String()
+}
+
+func dashIfEmpty(s string) string {
+	if s == "" {
+		return "-"
+	}
+	return s
+}
+
+// FormatEVChargers formats the EV charger list.
+func FormatEVChargers(chargers []EVCharger) string {
+	var b strings.Builder
+	fmt.Fprintf(&b, "=== EV Chargers (%d) ===\n", len(chargers))
+	if len(chargers) == 0 {
+		b.WriteString("\n  None.\n")
+	}
+	for _, c := range chargers {
+		fmt.Fprintf(&b, "\n  %s  (%s)\n    Serial: %s  Status: %s  Firmware: %s\n", dashIfEmpty(c.Name), dashIfEmpty(c.Model), c.SerialNumber, dashIfEmpty(c.Status), dashIfEmpty(c.Firmware))
+		if c.LastReportAt > 0 {
+			fmt.Fprintf(&b, "    Last report: %s\n", time.Unix(c.LastReportAt, 0).Format(tsLayout))
+		}
+	}
+	return b.String()
+}
+
+// FormatEVSessions formats charging sessions with totals.
+func FormatEVSessions(sessions []EVSession) string {
+	var b strings.Builder
+	fmt.Fprintf(&b, "=== EV Sessions (%d) ===\n", len(sessions))
+	if len(sessions) == 0 {
+		b.WriteString("\n  None.\n")
+		return b.String()
+	}
+	fmt.Fprintf(&b, "\n  %-17s %9s %10s %8s %8s\n", "Start", "Energy", "Duration", "Miles", "Cost")
+	var wh, cost float64
+	for _, s := range sessions {
+		wh += s.EnergyAdded
+		cost += s.Cost
+		fmt.Fprintf(&b, "  %-17s %6.2f kWh %10s %8.1f %8.2f\n", time.Unix(s.StartTime, 0).Format("2006-01-02 15:04"), s.EnergyAdded/1000, (time.Duration(s.Duration) * time.Second).String(), s.MilesAdded, s.Cost)
+	}
+	fmt.Fprintf(&b, "\n  Total: %.2f kWh, cost %.2f\n", wh/1000, cost)
+	return b.String()
+}
+
+// FormatEVSchedules formats charging schedules.
+func FormatEVSchedules(schedules []EVSchedule) string {
+	var b strings.Builder
+	fmt.Fprintf(&b, "=== EV Schedules (%d) ===\n", len(schedules))
+	if len(schedules) == 0 {
+		b.WriteString("\n  None.\n")
+	}
+	for _, s := range schedules {
+		fmt.Fprintf(&b, "\n  %s  active: %t\n", dashIfEmpty(s.Type), s.IsActive)
+		for _, w := range s.Schedules {
+			fmt.Fprintf(&b, "    days %v  %s-%s  level %d\n", w.Days, w.StartTime, w.EndTime, w.ChargingLevel)
+		}
+	}
+	return b.String()
+}
+
+// FormatEVLifetime formats daily EV charging energy starting at StartDate.
+func FormatEVLifetime(l *EVLifetime) string {
+	var b strings.Builder
+	fmt.Fprintf(&b, "=== EV Charging Energy (system %d) ===\n", l.SystemID)
+	start, err := time.Parse("2006-01-02", l.StartDate)
+	if err != nil || len(l.Consumption) == 0 {
+		b.WriteString("\n  No data.\n")
+		return b.String()
+	}
+	total := 0
+	fmt.Fprintf(&b, "\n  %-12s %10s\n", "Date", "Energy")
+	for i, wh := range l.Consumption {
+		total += wh
+		fmt.Fprintf(&b, "  %-12s %7.2f kWh\n", start.AddDate(0, 0, i).Format("2006-01-02"), float64(wh)/1000)
+	}
+	fmt.Fprintf(&b, "\n  Total: %.2f kWh\n", float64(total)/1000)
+	return b.String()
+}

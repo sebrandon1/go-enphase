@@ -9,6 +9,8 @@ import (
 	mqtt "github.com/eclipse/paho.mqtt.golang"
 )
 
+const stateMeasurement = "measurement"
+
 const haDiscoveryTemplate = `{
   "name": "Solar %s",
   "state_topic": "%s/sensor/solar_%s/state",
@@ -69,10 +71,11 @@ type haSensor struct {
 // haSensors lists the sensors announced via MQTT discovery. Energy sensors use
 // total_increasing so they can be selected in Home Assistant's Energy dashboard.
 var haSensors = []haSensor{
-	{"Current Power", "W", "current_power_w", "power", "measurement"},
+	{"Current Power", "W", "current_power_w", "power", stateMeasurement},
 	{"Energy Today", "Wh", "energy_today_wh", "energy", "total_increasing"},
 	{"Energy Lifetime", "Wh", "energy_lifetime_wh", "energy", "total_increasing"},
-	{"Net Power", "W", "net_power_w", "power", "measurement"},
+	{"Net Power", "W", "net_power_w", "power", stateMeasurement},
+	{"Battery", "%", "battery_soc_percent", "battery", stateMeasurement},
 }
 
 // discoveryPayload builds the discovery config JSON for one sensor.
@@ -110,6 +113,15 @@ func (p *MQTTPublisher) PublishState(snap Snapshot) {
 		"energy_today_wh":    snap.EnergyTodayWh,
 		"energy_lifetime_wh": snap.EnergyLifetimeWh,
 		"net_power_w":        snap.NetPowerW,
+	}
+
+	// Battery and grid values are published only when known, so Home Assistant
+	// shows the battery sensor as unavailable on systems without one.
+	if snap.HaveBattery {
+		state["battery_soc_percent"] = snap.BatterySOC
+	}
+	if snap.HaveGrid {
+		state["grid_connected"] = snap.GridConnected
 	}
 
 	payload, err := json.Marshal(state)

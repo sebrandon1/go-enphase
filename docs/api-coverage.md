@@ -52,3 +52,14 @@ client); they were not checked against a live system.
 and the `/stream/meter` SSE feed. `lib/mockcloud` serves the eight cloud v4 endpoints the
 client calls (systems, system, summary, devices, energy/consumption/battery lifetime and
 production meter readings) for system `1234567`.
+
+## Battery, grid and EV
+
+Local Envoy (community-documented, firmware dependent; a 404 maps to `ErrUnsupportedFirmware`):
+`/ivp/ensemble/inventory`, `/ivp/ensemble/power`, `/ivp/ensemble/secctrl`,
+`/ivp/ensemble/relay`, `/ivp/livedata/status`, and the `storage_settings` section of
+`/admin/lib/tariff`. The shapes were written from community documentation and not checked
+against real hardware.
+
+Cloud v4 (shapes from Enphase's swagger spec): `ev_charger/devices`,
+`ev_charger/{serial}/sessions`, `/schedules` and `/lifetime`.

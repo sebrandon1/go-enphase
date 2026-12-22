@@ -7,10 +7,11 @@ import (
 
 func TestDiscoveryPayload(t *testing.T) {
 	want := map[string]struct{ deviceClass, stateClass, unit string }{
-		"current_power_w":    {"power", "measurement", "W"},
-		"energy_today_wh":    {"energy", "total_increasing", "Wh"},
-		"energy_lifetime_wh": {"energy", "total_increasing", "Wh"},
-		"net_power_w":        {"power", "measurement", "W"},
+		"current_power_w":     {"power", "measurement", "W"},
+		"energy_today_wh":     {"energy", "total_increasing", "Wh"},
+		"energy_lifetime_wh":  {"energy", "total_increasing", "Wh"},
+		"net_power_w":         {"power", "measurement", "W"},
+		"battery_soc_percent": {"battery", "measurement", "%"},
 	}
 	if len(haSensors) != len(want) {
 		t.Fatalf("expected %d sensors, got %d", len(want), len(haSensors))
