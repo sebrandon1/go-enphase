@@ -128,3 +128,10 @@ lib.CloudBaseURL = cloud.URL // restore it afterwards; the mock knows system moc
 `Client.GetEnvoyRaw(path)` returns an undecoded body (including XML from `/info`) and powers
 `envoy record`. `mockenvoy.NewScrubber()` scrubs JSON and XML with stable `SN000001`-style
 serial placeholders.
+
+### Reconnect notifications
+
+When a stream connection ends, the `StreamMeter` handler receives a `*lib.ReconnectError`
+carrying the backoff `Delay` and the underlying error (use `errors.As`). `lib.ErrStreamUnauthorized`
+is delivered once and stops the loop. See `examples/tui` for a consumer.
+

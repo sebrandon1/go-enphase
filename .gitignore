@@ -20,3 +20,4 @@ go-enphase
 # Locally built binaries
 /go-enphase-*
 /examples/ha-exporter/ha-exporter
+/examples/tui/tui
