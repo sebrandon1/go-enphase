@@ -15,6 +15,7 @@ const (
 	cmdBattery        = "battery"
 	cmdEnvoyToken     = "envoy-token"
 	cmdInverters      = "inverters"
+	cmdHealth         = "health"
 	cmdStream         = "stream"
 	cmdMeters         = "meters"
 	cmdMeterReadings  = "meter-readings"

@@ -226,3 +226,31 @@ func (s *Store) Stats(ctx context.Context) (*Stats, error) {
 	}
 	return st, nil
 }
+
+// InverterSamples returns the stored inverter snapshots with since <= ts <= until,
+// oldest first. A zero since or until leaves that side open.
+func (s *Store) InverterSamples(ctx context.Context, since, until time.Time) ([]lib.InverterSample, error) {
+	lo, hi := int64(0), int64(1)<<62
+	if !since.IsZero() {
+		lo = since.Unix()
+	}
+	if !until.IsZero() {
+		hi = until.Unix()
+	}
+	rows, err := s.db.QueryContext(ctx, `SELECT ts, serial, watts FROM inverter_snapshot WHERE ts BETWEEN ? AND ? ORDER BY ts, serial`, lo, hi)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []lib.InverterSample
+	for rows.Next() {
+		var ts int64
+		var smp lib.InverterSample
+		if err := rows.Scan(&ts, &smp.Serial, &smp.Watts); err != nil {
+			return nil, err
+		}
+		smp.TS = time.Unix(ts, 0)
+		out = append(out, smp)
+	}
+	return out, rows.Err()
+}

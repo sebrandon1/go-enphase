@@ -241,3 +241,49 @@ On a gateway with no battery system, or older firmware, the local commands say s
 when the tariff (storage settings) is refused, which can need an installer-level token. These
 commands never change anything; see [ensemble-writes.md](ensemble-writes.md) for why writes are
 out of scope.
+
+
+## Panel health
+
+```bash
+go-enphase sync --inverters                 # record a snapshot (run every few minutes from cron)
+go-enphase envoy inverters health           # last 7 days, from the local store
+go-enphase envoy inverters health --days 14 --threshold 0.85
+go-enphase envoy inverters health --samples-file samples.json   # offline analysis
+go-enphase envoy inverters health --layout layout.csv --svg roof.svg
+```
+
+Each inverter is divided by the median of all reporting inverters **at the same poll**, so
+clouds, haze and dawn/dusk lower every panel together and flag nothing. Polls where the fleet
+median is below 20 W, or fewer than 3 inverters reported, are ignored.
+
+| Finding | Meaning (defaults) |
+|---------|--------------------|
+| `dead` | no report for 6 hours while the rest of the fleet was producing, or 0 W in every daylight poll of the latest day |
+| `underperforming` | daily median below the threshold (0.8) on at least 3 of the last 7 days |
+| `shade-pattern` | below the threshold in the same local hour on at least 3 days, and on 70% or more of the days that hour was observed |
+| `intermittent` | variation (std dev / mean) of the ratio above 0.5 over at least 20 polls |
+
+Rationale: healthy panels differ by 5-10% from orientation and soiling, so 0.8 is clearly
+outside that; requiring several days avoids flagging one bad-weather day; 6 hours is longer
+than any normal daytime communication gap. When `--days` is smaller than 3 the day minimums
+shrink to match.
+
+The Envoy only returns the latest reading per inverter, so continuous polling is needed:
+without history the command has nothing to compare. `--samples-file` takes
+`[{"ts":"2026-06-01T12:00:00Z","serial":"...","watts":240}, ...]`.
+
+**Layout file.** The API does not expose where a panel sits on the roof, so write a CSV with
+zero-based positions (header optional):
+
+```csv
+serial,row,col
+121912345678,0,0
+121912345679,0,1
+121912345680,1,0
+```
+
+Duplicate serials, two panels in one cell, unknown serials and non-numeric or negative
+positions are all rejected with line numbers. `--layout` prints a shaded grid
+(`██` at least 95% of the fleet median, `▓▓` 80-95%, `▒▒` 50-80%, `░░` below 50%, `??` no
+data); `--svg` writes the same grid as a standalone SVG with the percentage in each cell.

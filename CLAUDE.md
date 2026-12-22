@@ -102,6 +102,7 @@ enphase
     status               # Get local Envoy production and consumption
     sensors              # Get local Envoy sensor readings
     inverters            # Get per-inverter production data
+      health             # Flag dead/underperforming/shaded panels (--days, --threshold, --layout, --svg)
     meters               # Get meter configuration
     meter-readings       # Get latest meter readings
     battery              # Local battery inventory, power and state of charge

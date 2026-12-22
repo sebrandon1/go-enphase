@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="208" height="228" viewBox="0 0 208 228" font-family="sans-serif" font-size="11">
+<title>Panel output relative to the fleet median</title>
+<g><title>AAA111: median 100% of fleet, p10 97%</title><rect x="16" y="16" width="56" height="56" rx="4" fill="#53ab5e"/><text x="44" y="42" text-anchor="middle" fill="#111">100%</text><text x="44" y="56" text-anchor="middle" fill="#111" font-size="9">AAA111</text></g>
+<g><title>BBB222: median 85% of fleet, p10 80%</title><rect x="76" y="16" width="56" height="56" rx="4" fill="#82ae54"/><text x="104" y="42" text-anchor="middle" fill="#111">85%</text><text x="104" y="56" text-anchor="middle" fill="#111" font-size="9">BBB222</text></g>
+<g><title>CCC333: median 55% of fleet, p10 40%</title><rect x="16" y="76" width="56" height="56" rx="4" fill="#e1b43f"/><text x="44" y="102" text-anchor="middle" fill="#111">55%</text><text x="44" y="116" text-anchor="middle" fill="#111" font-size="9">CCC333</text></g>
+<g><title>DDD&lt;&amp;&gt;: median 10% of fleet, p10 0%</title><rect x="136" y="76" width="56" height="56" rx="4" fill="#db5b41"/><text x="164" y="102" text-anchor="middle" fill="#111">10%</text><text x="164" y="116" text-anchor="middle" fill="#111" font-size="9">DDD&lt;&amp;&gt;</text></g>
+<g><title>NOSTAT: no data</title><rect x="16" y="136" width="56" height="56" rx="4" fill="#9aa0a6"/><text x="44" y="162" text-anchor="middle" fill="#111">??</text><text x="44" y="176" text-anchor="middle" fill="#111" font-size="9">NOSTAT</text></g>
+<text x="16" y="222" fill="#555" font-size="10">Median output vs fleet median (red low, green healthy)</text>
+</svg>

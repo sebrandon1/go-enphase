@@ -338,3 +338,30 @@ func TestConcurrentReadersAndWriterNeverLock(t *testing.T) {
 		t.Errorf("concurrent access error: %v", err)
 	}
 }
+
+func TestInverterSamples(t *testing.T) {
+	s := openTemp(t)
+	ctx := context.Background()
+	t0 := time.Date(2026, 6, 1, 12, 0, 0, 0, time.UTC)
+	for i := 0; i < 3; i++ {
+		ts := t0.Add(time.Duration(i) * time.Hour)
+		inv := []lib.InverterReading{{SerialNumber: "B", LastReportWatts: 200 + i}, {SerialNumber: "A", LastReportWatts: 100 + i}}
+		if err := s.RecordInverters(ctx, ts, inv); err != nil {
+			t.Fatal(err)
+		}
+	}
+	all, err := s.InverterSamples(ctx, time.Time{}, time.Time{})
+	if err != nil || len(all) != 6 {
+		t.Fatalf("all = %d err %v", len(all), err)
+	}
+	if all[0].Serial != "A" || all[0].Watts != 100 || !all[0].TS.Equal(t0) || all[1].Serial != "B" {
+		t.Errorf("ordering/fields: %+v", all[:2])
+	}
+	mid, _ := s.InverterSamples(ctx, t0.Add(time.Hour), t0.Add(time.Hour))
+	if len(mid) != 2 || mid[0].Watts != 101 {
+		t.Errorf("inclusive range = %+v", mid)
+	}
+	if none, err := s.InverterSamples(ctx, t0.Add(24*time.Hour), time.Time{}); err != nil || len(none) != 0 {
+		t.Errorf("empty range: %v %v", none, err)
+	}
+}
