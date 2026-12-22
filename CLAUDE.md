@@ -59,6 +59,7 @@ lib/                 # Library (API client, types, business logic)
   retry.go           # HTTP retry transport with exponential backoff for GET requests
   stream.go          # SSE real-time meter streaming from local Envoy with auto-reconnect
   structs.go         # API response types and data structures
+  store/             # Local SQLite store (modernc.org/sqlite) and cloud sync
   mockenvoy/         # Fixture-driven fake Envoy (TLS, SSE) and fixture scrubber
   mockcloud/         # Fixture-driven fake cloud API v4
   *_test.go          # Unit tests for each module
@@ -106,11 +107,13 @@ enphase
     compare [M1] [M2]    # Side-by-side month comparison
     history              # Export full production/consumption history to JSON
   now                    # Latest telemetry in one cloud call (cached 60s)
+  sync                   # Backfill daily history into the local SQLite store
+  store                  # stats | vacuum for the local store
   mock                   # Serve a fake Envoy (--port, --firmware, --stream-interval)
   version                # Print version
 ```
 
-Global flags: `--output json` (`-o json`), `--system-id`, `--api-key`, `--access-token`, `--refresh-token`, `--client-id`, `--client-secret`, `--envoy-ip`, `--envoy-token`, `--envoy-serial`, `--config`, `--rate` (on report commands), `--dry-run`, `--no-cache`, `--ignore-quota`.
+Global flags: `--output json` (`-o json`), `--system-id`, `--api-key`, `--access-token`, `--refresh-token`, `--client-id`, `--client-secret`, `--envoy-ip`, `--envoy-token`, `--envoy-serial`, `--config`, `--rate` (on report commands), `--db`, `--from-store` (report daily/week/month/compare/history), `--dry-run`, `--no-cache`, `--ignore-quota`.
 
 ## Configuration
 

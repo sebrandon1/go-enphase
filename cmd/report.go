@@ -145,7 +145,7 @@ var reportTodayCmd = &cobra.Command{
 		}()
 		go func() {
 			defer wg.Done()
-			cons, errCons = client.GetConsumptionLifetime(systemID, today, today)
+			cons, errCons = reportConsumption(client, systemID, today, today)
 		}()
 		wg.Wait()
 
@@ -219,11 +219,11 @@ var reportCompareCmd = &cobra.Command{
 		wg.Add(2)
 		go func() {
 			defer wg.Done()
-			prodA, errA = client.GetEnergyLifetime(systemID, startA, endA)
+			prodA, errA = reportEnergy(client, systemID, startA, endA)
 		}()
 		go func() {
 			defer wg.Done()
-			prodB, errB = client.GetEnergyLifetime(systemID, startB, endB)
+			prodB, errB = reportEnergy(client, systemID, startB, endB)
 		}()
 		wg.Wait()
 		if errA != nil {
@@ -280,12 +280,12 @@ var reportDailyCmd = &cobra.Command{
 		}()
 		go func() {
 			defer wg.Done()
-			prod, errProd = client.GetEnergyLifetime(systemID,
+			prod, errProd = reportEnergy(client, systemID,
 				startDate.Format("2006-01-02"), yesterday.Format("2006-01-02"))
 		}()
 		go func() {
 			defer wg.Done()
-			cons, errCons = client.GetConsumptionLifetime(systemID,
+			cons, errCons = reportConsumption(client, systemID,
 				startDate.Format("2006-01-02"), yesterday.Format("2006-01-02"))
 		}()
 		wg.Wait()
@@ -346,11 +346,11 @@ var reportHistoryCmd = &cobra.Command{
 		wg.Add(2)
 		go func() {
 			defer wg.Done()
-			prod, errProd = client.GetEnergyLifetime(systemID, "", "")
+			prod, errProd = reportEnergy(client, systemID, "", "")
 		}()
 		go func() {
 			defer wg.Done()
-			cons, errCons = client.GetConsumptionLifetime(systemID, "", "")
+			cons, errCons = reportConsumption(client, systemID, "", "")
 		}()
 		wg.Wait()
 
@@ -412,15 +412,15 @@ var reportSummaryCmd = &cobra.Command{
 		}()
 		go func() {
 			defer wg.Done()
-			yCons, errYCons = client.GetConsumptionLifetime(systemID, yesterday, yesterday)
+			yCons, errYCons = reportConsumption(client, systemID, yesterday, yesterday)
 		}()
 		go func() {
 			defer wg.Done()
-			tCons, errTCons = client.GetConsumptionLifetime(systemID, today, today)
+			tCons, errTCons = reportConsumption(client, systemID, today, today)
 		}()
 		go func() {
 			defer wg.Done()
-			mProd, errMProd = client.GetEnergyLifetime(systemID, monthStart, yesterday)
+			mProd, errMProd = reportEnergy(client, systemID, monthStart, yesterday)
 		}()
 		wg.Wait()
 
@@ -523,12 +523,12 @@ var reportWeekCmd = &cobra.Command{
 		wg.Add(2)
 		go func() {
 			defer wg.Done()
-			prod, errProd = client.GetEnergyLifetime(systemID,
+			prod, errProd = reportEnergy(client, systemID,
 				startDate.Format("2006-01-02"), yesterday.Format("2006-01-02"))
 		}()
 		go func() {
 			defer wg.Done()
-			cons, errCons = client.GetConsumptionLifetime(systemID,
+			cons, errCons = reportConsumption(client, systemID,
 				startDate.Format("2006-01-02"), yesterday.Format("2006-01-02"))
 		}()
 		wg.Wait()
@@ -598,11 +598,11 @@ var reportMonthCmd = &cobra.Command{
 		wg.Add(2)
 		go func() {
 			defer wg.Done()
-			prod, errProd = client.GetEnergyLifetime(systemID, start, end)
+			prod, errProd = reportEnergy(client, systemID, start, end)
 		}()
 		go func() {
 			defer wg.Done()
-			cons, errCons = client.GetConsumptionLifetime(systemID, start, end)
+			cons, errCons = reportConsumption(client, systemID, start, end)
 		}()
 		wg.Wait()
 
@@ -675,6 +675,10 @@ func resolveRate() {
 func init() {
 	reportCmd.PersistentFlags().Float64Var(&ratePerKWh, "rate", 0, "Electricity rate per kWh (for dollar estimates)")
 	reportCmd.PersistentFlags().StringVar(&reportTimezone, "timezone", "", "IANA time zone for report dates (e.g. America/Chicago); overrides ENPHASE_TIMEZONE")
+
+	for _, c := range []*cobra.Command{reportDailyCmd, reportWeekCmd, reportMonthCmd, reportCompareCmd, reportHistoryCmd} {
+		c.Flags().BoolVar(&fromStore, "from-store", false, "Read daily energy from the local store (see: sync) instead of the cloud API")
+	}
 
 	reportDailyCmd.Flags().IntVar(&dailyDays, "days", 7, "Number of trailing days to include in the report")
 	reportWeekCmd.Flags().IntVar(&weekDays, "days", 7, "Number of complete days to include in the report")

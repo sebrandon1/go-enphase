@@ -88,6 +88,15 @@ var rle *lib.RateLimitError // HTTP 409; errors.As to read Period and RetryAfter
 
 `lib.WithDryRun(&lib.DryRun{})` records endpoints and sends nothing.
 
+## Local store
+
+```go
+st, _ := store.Open("/home/me/.enphase/data.db") // lib/store; 0600 file, 0700 dir
+defer st.Close()
+res, _ := store.Sync(ctx, client, st, "1234567", store.SyncOptions{}) // only missing days
+prod, _ := st.EnergyLifetime(ctx, 1234567, "2026-01-01", "2026-01-31") // cloud-shaped, feeds BuildDailyRows
+```
+
 ## Testing without hardware
 
 `lib/mockenvoy` and `lib/mockcloud` are fixture-driven fakes. They do not import `lib`, so

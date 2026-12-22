@@ -67,7 +67,7 @@ func useEnvoy(t *testing.T, r routes, status int) {
 }
 
 // runCmd runs c.RunE and returns what it wrote to stdout plus its error.
-func runCmd(t *testing.T, c *cobra.Command) (string, error) {
+func runCmd(t *testing.T, c *cobra.Command, args ...string) (string, error) {
 	t.Helper()
 	old := os.Stdout
 	r, w, err := os.Pipe()
@@ -75,7 +75,7 @@ func runCmd(t *testing.T, c *cobra.Command) (string, error) {
 		t.Fatalf("pipe: %v", err)
 	}
 	os.Stdout = w
-	runErr := c.RunE(c, nil)
+	runErr := c.RunE(c, args)
 	w.Close()
 	os.Stdout = old
 	var buf bytes.Buffer
