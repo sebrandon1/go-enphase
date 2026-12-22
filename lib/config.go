@@ -35,6 +35,10 @@ type Config struct {
 	NotifyNtfyURL    string
 	NotifyNtfyToken  string
 	NotifySlackURL   string
+
+	// Vars holds every KEY=VALUE pair from the file, for settings that have no
+	// dedicated field (export sink credentials). Never print it: it holds secrets.
+	Vars map[string]string
 }
 
 // DefaultConfigPath returns the default config file path (~/.enphase/config).
@@ -97,6 +101,7 @@ func LoadConfig(path string) (*Config, error) {
 		NotifyNtfyURL:    vars["ENPHASE_NOTIFY_NTFY_URL"],
 		NotifyNtfyToken:  vars["ENPHASE_NOTIFY_NTFY_TOKEN"],
 		NotifySlackURL:   vars["ENPHASE_NOTIFY_SLACK_URL"],
+		Vars:             vars,
 	}, nil
 }
 
