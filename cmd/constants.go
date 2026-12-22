@@ -25,6 +25,8 @@ const (
 	cmdProbe          = "probe"
 	cmdDoctor         = "doctor"
 	cmdLogin          = "login"
+	cmdAlerts         = "alerts"
+	cmdWatch          = "watch"
 	cmdMock           = "mock"
 	cmdRecord         = "record"
 )

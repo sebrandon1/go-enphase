@@ -45,3 +45,15 @@ Set `ENPHASE_ENVOY_IP` to your Envoy's IP address. A JWT is required for most en
 ```bash
 go-enphase auth envoy-token --email user@example.com --password mypass --envoy-serial ABC123
 ```
+
+## Notifications (`watch`)
+
+| Key / env var | Purpose |
+|---------------|---------|
+| `ENPHASE_NOTIFY_WEBHOOK_URL` | Generic JSON webhook |
+| `ENPHASE_NOTIFY_NTFY_URL` | ntfy topic URL, e.g. `https://ntfy.sh/my-topic` |
+| `ENPHASE_NOTIFY_NTFY_TOKEN` | Optional bearer token for a protected ntfy topic |
+| `ENPHASE_NOTIFY_SLACK_URL` | Slack incoming-webhook URL |
+
+Config file values take precedence over environment variables. Keep the file at mode 0600.
+

@@ -373,3 +373,91 @@ func FormatLatestTelemetry(t *LatestTelemetry) string {
 	}
 	return b.String()
 }
+
+// severityNames maps the v4 alarm severity codes.
+var severityNames = map[int]string{1: "fatal", 2: "error", 3: "warning", 4: "info", 5: "debug", 6: "none"}
+
+// SeverityName returns a lowercase name for a v4 alarm severity code.
+func SeverityName(sev int) string {
+	if n, ok := severityNames[sev]; ok {
+		return n
+	}
+	return "unknown"
+}
+
+// describeType returns the display name and recommended action for an event type.
+func describeType(id int, types map[int]EventType) (name, action string) {
+	if t, ok := types[id]; ok {
+		name = t.EventName
+		if name == "" {
+			name = t.EventDescription
+		}
+		return name, t.RecommendedAction
+	}
+	return fmt.Sprintf("type %d", id), ""
+}
+
+// FormatAlarms formats alarms with catalog descriptions and recommended actions.
+// title names the section, e.g. "Open Alarms".
+func FormatAlarms(title string, alarms []Alarm, types map[int]EventType) string {
+	var b strings.Builder
+	fmt.Fprintf(&b, "=== %s (%d) ===\n", title, len(alarms))
+	if len(alarms) == 0 {
+		b.WriteString("\n  None.\n")
+		return b.String()
+	}
+	for _, a := range alarms {
+		name, action := describeType(a.EventTypeID, types)
+		fmt.Fprintf(&b, "\n  %s  [%s]\n", name, SeverityName(a.Severity))
+		if a.AlarmStartTime > 0 {
+			fmt.Fprintf(&b, "    Since:   %s\n", time.Unix(a.AlarmStartTime, 0).Format(tsLayout))
+		}
+		if serials := AlarmSerials(a); len(serials) > 0 {
+			fmt.Fprintf(&b, "    Devices: %s\n", strings.Join(serials, ", "))
+		}
+		if action != "" {
+			fmt.Fprintf(&b, "    Action:  %s\n", action)
+		}
+	}
+	return b.String()
+}
+
+// AlarmSerials returns the sorted, de-duplicated serial numbers an alarm affects.
+func AlarmSerials(a Alarm) []string {
+	seen := map[string]bool{}
+	var out []string
+	for _, devs := range a.Events {
+		for _, d := range devs {
+			if d.SerialNumber != "" && !seen[d.SerialNumber] {
+				seen[d.SerialNumber] = true
+				out = append(out, d.SerialNumber)
+			}
+		}
+	}
+	sort.Strings(out)
+	return out
+}
+
+// FormatEvents formats events with catalog descriptions and recommended actions.
+func FormatEvents(title string, events []Event, types map[int]EventType) string {
+	var b strings.Builder
+	fmt.Fprintf(&b, "=== %s (%d) ===\n", title, len(events))
+	if len(events) == 0 {
+		b.WriteString("\n  None.\n")
+		return b.String()
+	}
+	for _, e := range events {
+		name, action := describeType(e.EventTypeID, types)
+		fmt.Fprintf(&b, "\n  %s  [%s]\n", name, e.Status)
+		if e.EventStartTime > 0 {
+			fmt.Fprintf(&b, "    Since:   %s\n", time.Unix(e.EventStartTime, 0).Format(tsLayout))
+		}
+		if e.SerialNumber != "" {
+			fmt.Fprintf(&b, "    Device:  %s\n", e.SerialNumber)
+		}
+		if action != "" {
+			fmt.Fprintf(&b, "    Action:  %s\n", action)
+		}
+	}
+	return b.String()
+}

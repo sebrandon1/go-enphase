@@ -184,3 +184,40 @@ writes the rows. Consumption is optional: systems without a meter keep productio
 a warning. `--db PATH` overrides the database location (default `data.db` beside the config
 file). `report daily --from-store` still fetches the live summary for today's line.
 `interval` telemetry tables exist for upcoming features but are not populated yet.
+## Alerts and watch
+
+```bash
+go-enphase alerts                    # open alarms and events with Enphase's recommended action
+go-enphase alerts --history --days 3 # what started in the last 3 days (max 31)
+
+# Poll every 15 minutes and notify once per problem (and again when it clears)
+go-enphase watch --notify ntfy
+go-enphase watch --once --notify slack,webhook   # single evaluation, for cron
+go-enphase watch --rules open-alarm,stale-report --interval 1h --cooldown 12h
+```
+
+**`alerts` exit codes:** `0` nothing open (or `--history`), `2` at least one alarm or event
+is open, `1` the command failed (bad flags, API or network error). Errors are printed to
+stderr as `Error: ...`; exit code 2 prints nothing extra.
+
+**Watch rules** (all on by default, choose with `--rules`):
+
+| Rule | Fires when | Tuning |
+|------|-----------|--------|
+| `open-alarm` | an alarm is open (description and recommended action from the event catalog) | |
+| `zero-production` | system reports 0 W inside the daylight window (local time) | `--daylight-start` (10), `--daylight-end` (15) |
+| `envoy-unreachable` | the local Envoy (`--envoy-ip`) does not answer `/info` | |
+| `stale-report` | the last report is older than the limit | `--stale-after` (1h) |
+| `token-expiring` | the Envoy JWT expires within 14 days, or already has | |
+
+Notification destinations come from the config file or environment (never flags, since the
+URLs can embed secrets): `ENPHASE_NOTIFY_WEBHOOK_URL`, `ENPHASE_NOTIFY_NTFY_URL` (optional
+`ENPHASE_NOTIFY_NTFY_TOKEN`), `ENPHASE_NOTIFY_SLACK_URL`. Deliveries are retried on 5xx and
+429 but not on other 4xx; a failed delivery is retried on the next poll.
+
+An unchanged alert is sent once and repeated only after `--cooldown` (default 6h); when the
+condition clears a "Resolved" notification is sent. **Quota:** each poll makes 2 cloud calls
+(open alarms, summary), so the 15 minute default is about 5,800 calls a month. On the free
+plan (about 1,000 a month, confirm on the developer portal) use `--interval 1h` or more, or
+disable `zero-production` and `stale-report`, which are the ones needing the summary call.
+

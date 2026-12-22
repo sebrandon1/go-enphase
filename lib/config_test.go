@@ -179,3 +179,18 @@ func TestSaveEnvoyCreatesAndPreservesConfig(t *testing.T) {
 		}
 	}
 }
+
+func TestLoadConfigNotifyKeys(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config")
+	body := "ENPHASE_NOTIFY_WEBHOOK_URL=http://w\nENPHASE_NOTIFY_NTFY_URL=http://n\nENPHASE_NOTIFY_NTFY_TOKEN=tk\nENPHASE_NOTIFY_SLACK_URL=http://s\n"
+	if err := os.WriteFile(path, []byte(body), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := LoadConfig(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.NotifyWebhookURL != "http://w" || cfg.NotifyNtfyURL != "http://n" || cfg.NotifyNtfyToken != "tk" || cfg.NotifySlackURL != "http://s" {
+		t.Errorf("cfg = %+v", cfg)
+	}
+}
