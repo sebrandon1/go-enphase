@@ -56,6 +56,9 @@ lib/                 # Library (API client, types, business logic)
   config.go          # Config file loading/saving (~/.enphase/config), atomic writes
   format.go          # Human-readable table/summary formatters for all data types
   tariff.go          # Tariff file schema and bill engine (flat/net billing/net metering, tiers, periods)
+
+  forecast.go        # Expected-output providers (Open-Meteo, forecast.solar), site model, disk cache
+  performance.go     # Production vs expected ratios, flags, summary
   report.go          # Report formatting and statistics (daily, week, month, compare, history)
   retry.go           # HTTP retry transport with exponential backoff for GET requests
   stream.go          # SSE real-time meter streaming from local Envoy with auto-reconnect
@@ -121,6 +124,8 @@ enphase
     compare [M1] [M2]    # Side-by-side month comparison
     bill [YYYY-MM]       # Bill estimate with/without solar (--tariff FILE or --rate, --system-cost)
     compare-tariffs [M]  # Price a month under several --tariff files
+
+    performance          # Production vs expected output from weather (--lat/--lon/--kw-peak)
     history              # Export full production/consumption history to JSON
   now                    # Latest telemetry in one cloud call (cached 60s)
   sync                   # Backfill daily history into the local SQLite store
@@ -151,6 +156,7 @@ All environment variables / config keys:
 - `ENPHASE_ENVOY_IP` - Local Envoy gateway IP address (config file also accepts `ENVOY_IP`)
 - `ENPHASE_ENVOY_TOKEN` - Local Envoy JWT token (config file also accepts `ENVOY_TOKEN`)
 - `ENPHASE_ENVOY_SERIAL` - Envoy serial number (config file also accepts `ENVOY_SERIAL`)
+- `ENPHASE_SITE_LAT`, `ENPHASE_SITE_LON`, `ENPHASE_SITE_KW_PEAK`, `ENPHASE_SITE_TILT`, `ENPHASE_SITE_AZIMUTH`, `ENPHASE_SITE_LOSS` - Site description for `report performance`
 - `ENPHASE_MONTHLY_QUOTA` - Monthly cloud call budget for the quota guard (env only, default 1000)
 - `ENPHASE_NOTIFY_WEBHOOK_URL`, `ENPHASE_NOTIFY_NTFY_URL`, `ENPHASE_NOTIFY_NTFY_TOKEN`, `ENPHASE_NOTIFY_SLACK_URL` - `watch` notification destinations
 
