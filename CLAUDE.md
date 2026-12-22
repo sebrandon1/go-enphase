@@ -61,6 +61,7 @@ lib/                 # Library (API client, types, business logic)
   structs.go         # API response types and data structures
   store/             # Local SQLite store (modernc.org/sqlite) and cloud sync
   notify/            # Webhook / ntfy / Slack notifiers (retry on 5xx, not 4xx)
+  mcp/               # MCP server (stdio JSON-RPC), read-only tools, secret/serial redaction
   mockenvoy/         # Fixture-driven fake Envoy (TLS, SSE) and fixture scrubber
   mockcloud/         # Fixture-driven fake cloud API v4
   *_test.go          # Unit tests for each module
@@ -69,6 +70,7 @@ docs/                # Detailed documentation
   configuration.md   # Config file, env vars, CLI flags, cloud and Envoy setup
   library-usage.md   # Go library examples, context-aware calls, SSE streaming
   api-coverage.md    # Endpoint-to-method mapping for cloud, Envoy, and auth APIs
+  mcp.md             # MCP server: registration, tools, redaction
   ha-exporter.md     # Prometheus + Home Assistant MQTT exporter
 examples/
   ha-exporter/       # Standalone Prometheus + Home Assistant MQTT exporter
@@ -116,6 +118,7 @@ enphase
   doctor                 # Diagnose config, tokens, Envoy reachability (exit 1 on FAIL)
   alerts                 # Open alarms/events + recommended action (exit 2 if any open)
   watch                  # Rule-based polling with de-duplicated notifications
+  mcp                    # MCP server over stdio (Claude Desktop / Claude Code), read-only
   mock                   # Serve a fake Envoy (--port, --firmware, --stream-interval)
   version                # Print version
 ```

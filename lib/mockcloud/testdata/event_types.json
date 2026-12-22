@@ -1,0 +1,1 @@
+{"event_types":{"event_types":[{"event_type_id":42,"event_type_key":1042,"stateful":true,"event_name":"Microinverter not reporting","event_description":"A microinverter has stopped reporting to the gateway.","recommended_action":"Check the power line connection and wait for the next reporting cycle."}]}}
